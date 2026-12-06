@@ -123,8 +123,8 @@ mode: atomic
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:35.3,36.1 1 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:37.2,37.12 1 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:82.2,83.45 2 674
-/github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:84.3,84.49 1 8320
-/github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:85.4,86.1 1 7186
+/github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:84.3,84.49 1 8323
+/github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:85.4,86.1 1 7190
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:88.2,88.12 1 674
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:94.2,95.36 2 574
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go:96.3,96.35 1 4248
@@ -219,8 +219,8 @@ mode: atomic
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/connect.go:264.3,266.1 2 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/connect.go:268.2,269.72 2 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:15.2,15.54 1 574
-/github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:16.3,17.1 1 20
-/github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:18.2,18.13 1 554
+/github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:16.3,17.1 1 19
+/github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:18.2,18.13 1 555
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:38.2,39.20 2 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:40.3,41.17 2 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go:42.4,43.1 1 0
