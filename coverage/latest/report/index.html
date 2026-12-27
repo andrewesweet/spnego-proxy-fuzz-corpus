@@ -61,31 +61,39 @@
 				
 				<option value="file2">/github/workspace/build-out/src/spnego-proxy/internal/proxy/circuit_breaker.go (0.0%)</option>
 				
-				<option value="file3">/github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go (81.1%)</option>
+				<option value="file3">/github/workspace/build-out/src/spnego-proxy/internal/proxy/config.go (83.3%)</option>
 				
-				<option value="file4">/github/workspace/build-out/src/spnego-proxy/internal/proxy/connect.go (0.0%)</option>
+				<option value="file4">/github/workspace/build-out/src/spnego-proxy/internal/proxy/conn_reuse.go (0.0%)</option>
 				
-				<option value="file5">/github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go (6.4%)</option>
+				<option value="file5">/github/workspace/build-out/src/spnego-proxy/internal/proxy/conn_reuse_unix.go (0.0%)</option>
 				
-				<option value="file6">/github/workspace/build-out/src/spnego-proxy/internal/proxy/direct.go (12.4%)</option>
+				<option value="file6">/github/workspace/build-out/src/spnego-proxy/internal/proxy/connect.go (0.0%)</option>
 				
-				<option value="file7">/github/workspace/build-out/src/spnego-proxy/internal/proxy/errors.go (0.0%)</option>
+				<option value="file7">/github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go (6.4%)</option>
 				
-				<option value="file8">/github/workspace/build-out/src/spnego-proxy/internal/proxy/errors_proxy.go (0.0%)</option>
+				<option value="file8">/github/workspace/build-out/src/spnego-proxy/internal/proxy/direct.go (12.0%)</option>
 				
-				<option value="file9">/github/workspace/build-out/src/spnego-proxy/internal/proxy/forward.go (0.0%)</option>
+				<option value="file9">/github/workspace/build-out/src/spnego-proxy/internal/proxy/errors.go (0.0%)</option>
 				
-				<option value="file10">/github/workspace/build-out/src/spnego-proxy/internal/proxy/headers.go (5.2%)</option>
+				<option value="file10">/github/workspace/build-out/src/spnego-proxy/internal/proxy/errors_proxy.go (0.0%)</option>
 				
-				<option value="file11">/github/workspace/build-out/src/spnego-proxy/internal/proxy/noproxy.go (97.6%)</option>
+				<option value="file11">/github/workspace/build-out/src/spnego-proxy/internal/proxy/forward.go (0.0%)</option>
 				
-				<option value="file12">/github/workspace/build-out/src/spnego-proxy/internal/proxy/response.go (57.6%)</option>
+				<option value="file12">/github/workspace/build-out/src/spnego-proxy/internal/proxy/headers.go (5.2%)</option>
 				
-				<option value="file13">/github/workspace/build-out/src/spnego-proxy/internal/proxy/server.go (0.0%)</option>
+				<option value="file13">/github/workspace/build-out/src/spnego-proxy/internal/proxy/noproxy.go (97.6%)</option>
 				
-				<option value="file14">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write.go (0.0%)</option>
+				<option value="file14">/github/workspace/build-out/src/spnego-proxy/internal/proxy/request_target.go (0.0%)</option>
 				
-				<option value="file15">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write_unix.go (0.0%)</option>
+				<option value="file15">/github/workspace/build-out/src/spnego-proxy/internal/proxy/response.go (56.7%)</option>
+				
+				<option value="file16">/github/workspace/build-out/src/spnego-proxy/internal/proxy/response_write.go (40.9%)</option>
+				
+				<option value="file17">/github/workspace/build-out/src/spnego-proxy/internal/proxy/server.go (0.0%)</option>
+				
+				<option value="file18">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write.go (0.0%)</option>
+				
+				<option value="file19">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write_unix.go (0.0%)</option>
 				
 				</select>
 			</div>
@@ -639,6 +647,7 @@ import (
         "log/slog"
         "net"
         "slices"
+        "strconv"
         "strings"
         "sync"
         "time"
@@ -696,6 +705,7 @@ type Config struct {
         ReadTimeout  time.Duration
         KeepAlive    time.Duration
         IdleTimeout  time.Duration
+        MaxConns     int // concurrent client connections; 0 or less means no limit
         ConnectPorts []string
         AllowedIPs   []*net.IPNet
         NoProxy      *NoProxyMatcher
@@ -713,30 +723,30 @@ type TokenProvider interface {
 
 // SplitCSV splits a comma-separated string into trimmed, non-empty tokens.
 func SplitCSV(s string) []string {
-        <span class="cov7" title="1887">var out []string
+        <span class="cov7" title="1932">var out []string
         for part := range strings.SplitSeq(s, ",") </span>{
-                <span class="cov10" title="36314">if part = strings.TrimSpace(part); part != "" </span>{
-                        <span class="cov9" title="30392">out = append(out, part)
+                <span class="cov10" title="36696">if part = strings.TrimSpace(part); part != "" </span>{
+                        <span class="cov9" title="30743">out = append(out, part)
 </span>                }
         }
-        <span class="cov7" title="1887">return out</span>
+        <span class="cov7" title="1932">return out</span>
 }
 
 // ParseAllowList parses a comma-separated string of IPs and CIDR ranges
 // into a slice of *net.IPNet entries for use with ipAllowed.
 func ParseAllowList(s string) ([]*net.IPNet, error) {
-        <span class="cov6" title="576">var nets []*net.IPNet
+        <span class="cov6" title="575">var nets []*net.IPNet
         for _, entry := range SplitCSV(s) </span>{
-                <span class="cov8" title="4241">if strings.Contains(entry, "/") </span>{
-                        <span class="cov7" title="1408">_, ipNet, err := net.ParseCIDR(entry)
+                <span class="cov8" title="4239">if strings.Contains(entry, "/") </span>{
+                        <span class="cov7" title="1407">_, ipNet, err := net.ParseCIDR(entry)
                         if err != nil </span>{
-                                <span class="cov3" title="12">return nil, fmt.Errorf("invalid CIDR %q: %w", entry, err)
+                                <span class="cov3" title="11">return nil, fmt.Errorf("invalid CIDR %q: %w", entry, err)
 </span>                        }
                         <span class="cov7" title="1396">nets = append(nets, ipNet)</span>
                 } else {
-                        <span class="cov7" title="2833">ip := net.ParseIP(entry)
+                        <span class="cov7" title="2832">ip := net.ParseIP(entry)
                         if ip == nil </span>{
-                                <span class="cov6" title="365">return nil, fmt.Errorf("invalid IP address: %q", entry)
+                                <span class="cov6" title="364">return nil, fmt.Errorf("invalid IP address: %q", entry)
 </span>                        }
                         <span class="cov7" title="2468">bits := 32
                         if ip.To4() == nil </span>{
@@ -745,14 +755,14 @@ func ParseAllowList(s string) ([]*net.IPNet, error) {
                         <span class="cov7" title="2468">nets = append(nets, &amp;net.IPNet{IP: ip, Mask: net.CIDRMask(bits, bits)})</span>
                 }
         }
-        <span class="cov5" title="199">return nets, nil</span>
+        <span class="cov5" title="200">return nets, nil</span>
 }
 
 // ipAllowed returns true if the given IP is in the allow list.
 // A nil or empty allow list permits all IPs.
 func ipAllowed(ip net.IP, allowList []*net.IPNet) bool {
-        <span class="cov6" title="576">if len(allowList) == 0 </span>{
-                <span class="cov6" title="434">return true
+        <span class="cov6" title="575">if len(allowList) == 0 </span>{
+                <span class="cov6" title="433">return true
 </span>        }
         // RFC 4291: an IPv4-mapped IPv6 address denotes the same host as the bare
         // IPv4 address. Canonicalise to the 4-byte form so allowlist identity is
@@ -771,11 +781,140 @@ func ipAllowed(ip net.IP, allowList []*net.IPNet) bool {
 // connectPortAllowed reports whether port is in the allowed set.
 // An empty allowedPorts slice means all ports are permitted.
 func connectPortAllowed(port string, allowedPorts []string) bool {
-        <span class="cov5" title="196">return len(allowedPorts) == 0 || slices.ContainsFunc(allowedPorts, func(p string) bool </span>{ <span class="cov7" title="2153">return p == ConnectPortWildcard || p == port }</span>)
+        <span class="cov3" title="26">return len(allowedPorts) == 0 || slices.ContainsFunc(allowedPorts, func(p string) bool </span>{ <span class="cov5" title="181">return p == ConnectPortWildcard || p == port }</span>)
+}
+
+// connectTargetPort returns the port of a CONNECT request target. It reports
+// false unless the target is host:port with a port from 1 to 65535: RFC 9110
+// §9.3.6 gives CONNECT no default port and requires an empty or invalid one to
+// be rejected.
+func connectTargetPort(target string) (port string, ok bool) {
+        <span class="cov5" title="236">host, port, err := net.SplitHostPort(target)
+        if err != nil || host == "" || strings.ContainsAny(host, "@/?#") </span>{
+                <span class="cov5" title="185">return "", false
+</span>        }
+        <span class="cov4" title="51">n, err := strconv.ParseUint(port, 10, 16)
+        return port, err == nil &amp;&amp; n &gt; 0</span>
 }
 </pre>
 		
 		<pre class="file" id="file4" style="display: none">package proxy
+
+import (
+        "context"
+        "errors"
+        "io"
+        "log/slog"
+        "net"
+        "time"
+)
+
+// errUnsolicitedBytes reports bytes from a server that has no request to
+// answer.
+var errUnsolicitedBytes = errors.New("server sent bytes that answer no request")
+
+// checkReusable reports whether another request may be sent on a connection
+// whose last response has been read: nil when it is open and silent, io.EOF
+// when the server closed it, and errUnsolicitedBytes when bytes are waiting.
+// HTTP/1.1 matches responses to requests only by their order, so those bytes
+// would be taken for the answer to the next request (RFC 9112 §9.2).
+//
+// The check sees what has reached this host. Bytes that arrive after it and
+// before the real answer cannot be told apart from that answer.
+func checkReusable(conn net.Conn, reader interface{ Buffered() int }) error {
+        <span class="cov0" title="0">if reader.Buffered() &gt; 0 </span>{
+                <span class="cov0" title="0">return errUnsolicitedBytes
+</span>        }
+        <span class="cov0" title="0">if tc, ok := conn.(*upstreamTLSConn); ok </span>{
+                // A TLS record that was read with the last response is in neither
+                // reader nor the socket. With an expired deadline, Read returns
+                // such a record and never waits for the network.
+                <span class="cov0" title="0">if err := readUntil(tc, time.Unix(1, 0)); err != nil </span>{
+                        <span class="cov0" title="0">return err
+</span>                }
+                <span class="cov0" title="0">conn = tc.transport.Conn</span>
+        }
+        <span class="cov0" title="0">return checkSocketSilent(conn)</span>
+}
+
+// readUntil returns nil when a read on conn gets nothing before deadline. The
+// connection must not be used after an error.
+func readUntil(conn net.Conn, deadline time.Time) error {
+        <span class="cov0" title="0">_ = conn.SetReadDeadline(deadline)
+        n, err := conn.Read(make([]byte, 1))
+        _ = conn.SetReadDeadline(time.Time{})
+        switch </span>{
+        case n &gt; 0:
+                <span class="cov0" title="0">return errUnsolicitedBytes</span>
+        case err == nil:
+                <span class="cov0" title="0">return io.ErrNoProgress</span>
+        case isTimeoutError(err):
+                <span class="cov0" title="0">return nil</span>
+        default:
+                <span class="cov0" title="0">return err</span>
+        }
+}
+
+// logNotReusable logs why a kept connection is replaced by a new one: a close is
+// routine, unsolicited bytes are not.
+func logNotReusable(err error, clientAddr, serverAddr string) {
+        <span class="cov0" title="0">level := slog.LevelWarn
+        if isExpectedCloseError(err) </span>{
+                <span class="cov0" title="0">level = slog.LevelDebug
+</span>        }
+        <span class="cov0" title="0">slog.Log(context.Background(), level, "kept connection not reused", "error", err, "client_addr", clientAddr, "server_addr", serverAddr)</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">//go:build unix
+
+package proxy
+
+import (
+        "io"
+        "net"
+        "syscall"
+        "time"
+)
+
+// checkSocketSilent looks at the socket without taking bytes from it. It
+// returns nil when the socket is open and has nothing to read.
+func checkSocketSilent(conn net.Conn) error {
+        <span class="cov0" title="0">sc, ok := conn.(syscall.Conn)
+        if !ok </span>{
+                <span class="cov0" title="0">return readUntil(conn, time.Now().Add(time.Millisecond))
+</span>        }
+        <span class="cov0" title="0">raw, err := sc.SyscallConn()
+        if err != nil </span>{
+                <span class="cov0" title="0">return err
+</span>        }
+        <span class="cov0" title="0">var n int
+        var peekErr error
+        err = raw.Control(func(fd uintptr) </span>{
+                <span class="cov0" title="0">var b [1]byte
+                for </span>{
+                        <span class="cov0" title="0">n, _, peekErr = syscall.Recvfrom(int(fd), b[:], syscall.MSG_PEEK|syscall.MSG_DONTWAIT)
+                        if peekErr != syscall.EINTR </span>{
+                                <span class="cov0" title="0">return
+</span>                        }
+                }
+        })
+        <span class="cov0" title="0">switch </span>{
+        case err != nil:
+                <span class="cov0" title="0">return err</span>
+        case peekErr == syscall.EAGAIN || peekErr == syscall.EWOULDBLOCK:
+                <span class="cov0" title="0">return nil</span>
+        case peekErr != nil:
+                <span class="cov0" title="0">return peekErr</span>
+        case n == 0:
+                <span class="cov0" title="0">return io.EOF</span>
+        default:
+                <span class="cov0" title="0">return errUnsolicitedBytes</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package proxy
 
 import (
         "bufio"
@@ -1026,7 +1165,7 @@ func handleConnectTunnel(conn, proxyConn net.Conn, reqReader *bufio.Reader, req 
                 // Non-2xx is terminal, so Content-Length/Connection are fine.
                 // Connection is cleaned up by deferred conn.Close() in
                 // handleClient (D5).
-                <span class="cov0" title="0">if err := resp.Write(conn); err != nil </span>{
+                <span class="cov0" title="0">if err := relayResponse(conn, resp); err != nil </span>{
                         <span class="cov0" title="0">logForwardError(err, proxyConn.RemoteAddr(), conn.RemoteAddr())
 </span>                }
                 <span class="cov0" title="0">slog.Debug("upstream rejected CONNECT", "status", resp.StatusCode, "client_addr", clientAddr)
@@ -1047,7 +1186,7 @@ func handleConnectTunnel(conn, proxyConn net.Conn, reqReader *bufio.Reader, req 
 }
 </pre>
 		
-		<pre class="file" id="file5" style="display: none">package proxy
+		<pre class="file" id="file7" style="display: none">package proxy
 
 import (
         "context"
@@ -1061,10 +1200,10 @@ import (
 // extractHost returns the host portion of addr, stripping any port suffix.
 // If addr has no port, it is returned unchanged.
 func extractHost(addr string) string {
-        <span class="cov10" title="576">if h, _, err := net.SplitHostPort(addr); err == nil </span>{
+        <span class="cov10" title="575">if h, _, err := net.SplitHostPort(addr); err == nil </span>{
                 <span class="cov5" title="19">return h
 </span>        }
-        <span class="cov9" title="557">return addr</span>
+        <span class="cov9" title="556">return addr</span>
 }
 
 // UpstreamTLSConfig holds optional TLS settings for the upstream proxy connection.
@@ -1147,7 +1286,7 @@ func dialUpstream(addr string, tlsCfg UpstreamTLSConfig) (net.Conn, error) {
 }
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">package proxy
+		<pre class="file" id="file8" style="display: none">package proxy
 
 import (
         "bufio"
@@ -1164,10 +1303,10 @@ import (
 // other input. Used on host-canonicalisation paths where net.SplitHostPort has
 // already failed (no port present).
 func stripIPv6Brackets(host string) string {
-        <span class="cov10" title="2713">if strings.HasPrefix(host, "[") &amp;&amp; strings.HasSuffix(host, "]") </span>{
+        <span class="cov10" title="2708">if strings.HasPrefix(host, "[") &amp;&amp; strings.HasSuffix(host, "]") </span>{
                 <span class="cov5" title="49">return host[1 : len(host)-1]
 </span>        }
-        <span class="cov9" title="2664">return host</span>
+        <span class="cov9" title="2659">return host</span>
 }
 
 // sameHost reports whether two HTTP Host values refer to the same
@@ -1176,26 +1315,27 @@ func stripIPv6Brackets(host string) string {
 // "[::1]") are normalised to "[::1]:&lt;defaultPort&gt;" so they match the same
 // IPv6 address written with an explicit port.
 func sameHost(a, b, defaultPort string) bool {
-        <span class="cov8" title="936">canon := func(h string) string </span>{
-                <span class="cov9" title="1872">h = strings.ToLower(strings.TrimSpace(h))
+        <span class="cov8" title="930">canon := func(h string) string </span>{
+                <span class="cov9" title="1860">h = strings.ToLower(strings.TrimSpace(h))
                 host, port, err := net.SplitHostPort(h)
                 if err != nil </span>{
-                        <span class="cov9" title="1752">host = h
+                        <span class="cov9" title="1740">host = h
                         port = defaultPort
 </span>                        // Strip brackets so net.JoinHostPort below re-adds them once.
-                        <span class="cov9" title="1752">host = stripIPv6Brackets(host)
+                        <span class="cov9" title="1740">host = stripIPv6Brackets(host)
 </span>                }
-                <span class="cov9" title="1872">return net.JoinHostPort(host, port)</span>
+                <span class="cov9" title="1860">return net.JoinHostPort(host, port)</span>
         }
-        <span class="cov8" title="936">return canon(a) == canon(b)</span>
+        <span class="cov8" title="930">return canon(a) == canon(b)</span>
 }
 
-// dialDirect dials a target host directly, defaulting to defaultPort when
-// the host has no explicit port. Used by both noproxy bypass paths.
-func dialDirect(host, defaultPort string, timeout time.Duration) (net.Conn, string, error) {
+// dialDirect dials a target host directly, on port 80 when the host has no
+// explicit port. Used by both noproxy bypass paths; a CONNECT target always
+// has a port (validateRequest).
+func dialDirect(host string, timeout time.Duration) (net.Conn, string, error) {
         <span class="cov0" title="0">target := host
         if _, _, err := net.SplitHostPort(target); err != nil </span>{
-                <span class="cov0" title="0">target = net.JoinHostPort(target, defaultPort)
+                <span class="cov0" title="0">target = net.JoinHostPort(target, "80")
 </span>        }
         <span class="cov0" title="0">dialer := net.Dialer{Timeout: timeout}
         conn, err := dialer.Dial("tcp", target)
@@ -1215,7 +1355,7 @@ func (s *ClientSession) handleDialError(err error, target, path string) {
         <span class="cov0" title="0">if path == "" </span>{
                 <span class="cov0" title="0">slog.Error("failed to connect to proxy", "error", err, "error_type", pe.errorType, "client_addr", s.clientAddr, "upstream_addr", target)
 </span>        } else {
-                <span class="cov0" title="0">slog.Error(message, "error", err, "target", target, "client_addr", s.clientAddr, "path", path)
+                <span class="cov0" title="0">slog.Error(message, "error", err, "error_type", pe.errorType, "target", target, "client_addr", s.clientAddr, "path", path)
 </span>        }
         <span class="cov0" title="0">writeHTTPError(s.conn, pe)</span>
 }
@@ -1246,7 +1386,7 @@ func (s *ClientSession) logDirectError(what string, err error, target string) {
 // not authorised for while letting one client connection carry requests for
 // many hosts.
 func (s *ClientSession) forwardDirect(req *http.Request) (*http.Request, bool) {
-        <span class="cov0" title="0">targetConn, target, err := dialDirect(req.Host, "80", s.cfg.DialTimeout)
+        <span class="cov0" title="0">targetConn, target, err := dialDirect(req.Host, s.cfg.DialTimeout)
         if err != nil </span>{
                 <span class="cov0" title="0">s.handleDialError(err, target, "HTTP")
                 return nil, false
@@ -1264,7 +1404,7 @@ func (s *ClientSession) forwardDirect(req *http.Request) (*http.Request, bool) {
         <span class="cov0" title="0">for iter := 0; ; iter++ </span>{
                 <span class="cov0" title="0">if iter &gt; 0 </span>{
                         <span class="cov0" title="0">var reroute bool
-                        req, reroute = s.nextDirectRequest(boundHost, target, iter)
+                        req, reroute = s.nextDirectRequest(targetConn, upstreamReader, boundHost, target, iter)
                         if req == nil </span>{
                                 <span class="cov0" title="0">return nil, false
 </span>                        }
@@ -1286,8 +1426,9 @@ func (s *ClientSession) forwardDirect(req *http.Request) (*http.Request, bool) {
 //
 // A request for a host other than the one this connection is bound to is
 // returned with reroute set: the caller closes this connection and routes the
-// request again, so the binding is never widened.
-func (s *ClientSession) nextDirectRequest(boundHost, target string, iter int) (req *http.Request, reroute bool) {
+// request again, so the binding is never widened. The same happens when the
+// connection is closed or not silent (checkReusable).
+func (s *ClientSession) nextDirectRequest(conn net.Conn, upstreamReader *bufio.Reader, boundHost, target string, iter int) (req *http.Request, reroute bool) {
         <span class="cov0" title="0">req, rerr := s.readRequest()
         if rerr != nil </span>{
                 <span class="cov0" title="0">if errors.Is(rerr, errSessionShutdown) </span>{
@@ -1302,6 +1443,10 @@ func (s *ClientSession) nextDirectRequest(boundHost, target string, iter int) (r
         // dialled on, either a new direct one or the upstream proxy.
         <span class="cov0" title="0">if !sameHost(req.Host, boundHost, "80") </span>{
                 <span class="cov0" title="0">slog.Debug("noproxy direct connection is bound to another host, rerouting", "bound_host", boundHost, "request_host", req.Host, "client_addr", s.clientAddr)
+                return req, true
+</span>        }
+        <span class="cov0" title="0">if err := checkReusable(conn, upstreamReader); err != nil </span>{
+                <span class="cov0" title="0">logNotReusable(err, s.clientAddr, target)
                 return req, true
 </span>        }
         <span class="cov0" title="0">proceed, pe := s.validateRequest(req)
@@ -1331,7 +1476,8 @@ func (s *ClientSession) relayDirect(req *http.Request, targetConn net.Conn, upst
         <span class="cov0" title="0">slog.Debug("noproxy HTTP response forwarding start", "target", target, "client_addr", s.clientAddr, "iter", iter)
         resp, requestErr, clientErr, rerr := exchangeRequest(s.conn, targetConn, req, func() error </span>{
                 // Write request in origin form (not proxy form).
-                <span class="cov0" title="0">return req.Write(targetConn)
+                <span class="cov0" title="0">keepEmptyOptionsPath(req, false)
+                return req.Write(targetConn)
 </span>        }, func() (*http.Response, error) {
                 <span class="cov0" title="0">resp, readErr := http.ReadResponse(upstreamReader, req)
                 if readErr != nil </span>{
@@ -1367,7 +1513,7 @@ func (s *ClientSession) relayDirect(req *http.Request, targetConn net.Conn, upst
 // forwarded for CONNECT tunnels). targetConn is method-local (the noproxy
 // connection is single-target and never reused as s.proxyConn).
 func (s *ClientSession) tunnelDirect(req *http.Request) {
-        <span class="cov0" title="0">targetConn, target, err := dialDirect(req.Host, "443", s.cfg.DialTimeout)
+        <span class="cov0" title="0">targetConn, target, err := dialDirect(req.Host, s.cfg.DialTimeout)
         if err != nil </span>{
                 <span class="cov0" title="0">s.handleDialError(err, target, "CONNECT")
                 return
@@ -1396,7 +1542,7 @@ func (s *ClientSession) tunnelDirect(req *http.Request) {
 }
 </pre>
 		
-		<pre class="file" id="file7" style="display: none">package proxy
+		<pre class="file" id="file9" style="display: none">package proxy
 
 // authError is a shared base for authentication-related errors. It carries a
 // human-readable message and an optional wrapped cause. Embedding authError
@@ -1425,7 +1571,7 @@ type CredentialError struct{ authError }
 type NegotiationError struct{ authError }
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">package proxy
+		<pre class="file" id="file10" style="display: none">package proxy
 
 import (
         "context"
@@ -1541,6 +1687,12 @@ var (
                 message:    "The upstream proxy sent a response containing a header field with a malformed name or a forbidden control character in its value.",
                 action:     "This may indicate a misconfigured upstream proxy or an attempt at response splitting. Contact the upstream proxy administrator.",
         }
+        errConnectTargetInvalid = &amp;proxyError{
+                statusCode: http.StatusBadRequest,
+                errorType:  errorTypeHTTPRequestError,
+                message:    "The CONNECT request target is not host:port with a port from 1 to 65535.",
+                action:     "Send the port with the host name, for example example.com:443.",
+        }
         errForbiddenPort = &amp;proxyError{
                 statusCode: http.StatusForbidden,
                 errorType:  errorTypeHTTPRequestDenied,
@@ -1630,7 +1782,7 @@ func handleUpstreamResponseError(conn, proxyConn net.Conn, err error, clientAddr
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package proxy
+		<pre class="file" id="file11" style="display: none">package proxy
 
 import (
         "bufio"
@@ -1647,7 +1799,7 @@ import (
 
 // validateRequest runs the per-request validation pipeline shared by
 // every iteration of the client-facing keep-alive loop (issue #215). It
-// performs, in order: Via loop detection, CONNECT port allowlist,
+// performs, in order: Via loop detection, CONNECT target and port allowlist,
 // Max-Forwards decrement (with local response for the terminal case), and
 // hop-by-hop header sanitisation.
 //
@@ -1664,18 +1816,18 @@ func (s *ClientSession) validateRequest(req *http.Request) (proceed bool, pe *pr
         // RFC 9110 §7.6.3: loop detection must run BEFORE sanitizeHopByHop so
         // that a client sending "Connection: Via" cannot strip Via and bypass
         // the check.
-        <span class="cov0" title="0">if prior := req.Header.Get(headerVia); prior != "" &amp;&amp; strings.Contains(prior, s.cfg.Pseudonym) </span>{
+        <span class="cov0" title="0">if prior := strings.Join(req.Header.Values(headerVia), ", "); strings.Contains(prior, s.cfg.Pseudonym) </span>{
                 <span class="cov0" title="0">slog.Warn("proxy loop detected", "via", prior, "pseudonym", s.cfg.Pseudonym, "client_addr", s.clientAddr, "method", req.Method, "host", req.Host)
                 return false, errProxyLoopDetected
 </span>        }
 
-        // D4 (RFC 9110 §9.3.6): restrict CONNECT to allowed ports.
-        <span class="cov0" title="0">if req.Method == http.MethodConnect &amp;&amp; len(s.cfg.ConnectPorts) &gt; 0 </span>{
-                <span class="cov0" title="0">_, port, err := net.SplitHostPort(req.Host)
-                if err != nil </span>{
-                        <span class="cov0" title="0">slog.Debug("CONNECT host has no explicit port, defaulting to 443", "host", req.Host, "error", err, "client_addr", s.clientAddr)
-                        port = "443"
+        <span class="cov0" title="0">if req.Method == http.MethodConnect </span>{
+                <span class="cov0" title="0">port, ok := connectTargetPort(req.RequestURI)
+                if !ok </span>{
+                        <span class="cov0" title="0">slog.Warn("CONNECT target is not host:port", "target", req.RequestURI, "client_addr", s.clientAddr)
+                        return false, errConnectTargetInvalid
 </span>                }
+                // D4 (RFC 9110 §9.3.6): restrict CONNECT to allowed ports.
                 <span class="cov0" title="0">if !connectPortAllowed(port, s.cfg.ConnectPorts) </span>{
                         <span class="cov0" title="0">slog.Warn("CONNECT port not allowed", "host", req.Host, "port", port, "client_addr", s.clientAddr)
                         return false, errForbiddenPort
@@ -1973,12 +2125,20 @@ func (s *ClientSession) readNextRequest(iter int) *http.Request {
 // relayViaUpstream forwards one plain-HTTP request through the upstream
 // proxy and relays the response to the client. The upstream connection is
 // lazy-dialled on the first such request and the SPNEGO-authenticated
-// connection is reused on subsequent ones (RFC 4559 §5). It reports whether
+// connection is reused on subsequent ones (RFC 4559 §5) while it is open and
+// silent; otherwise a new one is dialled and authenticated. It reports whether
 // the client connection may carry a further request; false means it must be
 // closed, either because of an error or because a side signalled close.
 func (s *ClientSession) relayViaUpstream(req *http.Request, iter int) bool {
         <span class="cov0" title="0">injectForwardingHeaders(req, s.clientAddr, s.cfg.Forwarding)
-        if s.proxyConn == nil </span>{
+        if s.proxyConn != nil </span>{
+                <span class="cov0" title="0">if err := checkReusable(s.proxyConn, s.upstreamReader); err != nil </span>{
+                        <span class="cov0" title="0">logNotReusable(err, s.clientAddr, s.cfg.Upstream)
+                        _ = s.proxyConn.Close()
+                        s.proxyConn = nil
+</span>                }
+        }
+        <span class="cov0" title="0">if s.proxyConn == nil </span>{
                 <span class="cov0" title="0">s.proxyConn = s.dialAndAuthUpstream(req)
                 if s.proxyConn == nil </span>{
                         <span class="cov0" title="0">return false
@@ -1989,7 +2149,8 @@ func (s *ClientSession) relayViaUpstream(req *http.Request, iter int) bool {
 </span>
         <span class="cov0" title="0">slog.Debug("proxy request", "method", req.Method, "uri", req.RequestURI, "proto", req.Proto, "headers", len(req.Header), "client_addr", s.clientAddr, "upstream_addr", s.cfg.Upstream, "via", req.Header.Get(headerVia), "iter", iter)
         resp, requestErr, clientErr, rerr := exchangeRequest(s.conn, s.proxyConn, req, func() error </span>{
-                <span class="cov0" title="0">return req.WriteProxy(s.proxyConn)
+                <span class="cov0" title="0">keepEmptyOptionsPath(req, true)
+                return req.WriteProxy(s.proxyConn)
 </span>        }, func() (*http.Response, error) {
                 <span class="cov0" title="0">return readUpstreamResponse(s.upstreamReader, req, s.cfg.Pseudonym)
 </span>        })
@@ -2043,11 +2204,10 @@ func (s *ClientSession) tunnelViaUpstream(req *http.Request) {
         <span class="cov0" title="0">handleConnectTunnel(s.conn, proxyConn, s.reqReader, req, s.cfg.Pseudonym, s.clientAddr, s.cfg.IdleTimeout)</span>
 }
 
-// writeResponse relays one response to the client.
-// Response.Write reads the body to its end and closes
-// it, so no separate drain follows: a read or close failure on the body comes
-// back from Write as the error, and callers treat it as fatal because a failed
-// write leaves the client stream misaligned (D2).
+// writeResponse relays one response to the client. relayResponse reads the body
+// to its end, so no separate drain follows: a read or close failure on the body
+// comes back as the error, and callers treat it as fatal because a failed write
+// leaves the client stream misaligned (D2).
 // Shutdown is checked against the context before serialization, independently
 // of the idle-connection watcher. Do not hold s.mu across Write: cancellation
 // must not block on or alter a response whose serialization has already begun.
@@ -2057,7 +2217,7 @@ func (s *ClientSession) writeResponse(resp *http.Response) error {
                 <span class="cov0" title="0">resp.Close = true</span>
         default:<span class="cov0" title="0"></span>
         }
-        <span class="cov0" title="0">err := resp.Write(s.conn)
+        <span class="cov0" title="0">err := relayResponse(s.conn, resp)
 </span>        // Write has already closed the body when it succeeded; this close only
         // releases it on the error path.
         <span class="cov0" title="0">_ = resp.Body.Close()
@@ -2065,7 +2225,7 @@ func (s *ClientSession) writeResponse(resp *http.Response) error {
 }
 </pre>
 		
-		<pre class="file" id="file10" style="display: none">package proxy
+		<pre class="file" id="file12" style="display: none">package proxy
 
 import (
         crand "crypto/rand"
@@ -2076,6 +2236,7 @@ import (
         "net"
         "net/http"
         "os"
+        "slices"
         "strings"
 )
 
@@ -2098,14 +2259,12 @@ func generateObfuscatedID() string {
         <span class="cov0" title="0">return "_" + randomHex(4)
 </span>}
 
-// appendHeaderValue appends value to the existing comma-separated header
-// identified by key, or sets it when the header is absent.
+// appendHeaderValue appends value to the comma-separated header identified by
+// key. A header sent on several field lines becomes one line that keeps every
+// value in order (RFC 9110 §5.3).
 func appendHeaderValue(header http.Header, key, value string) {
-        <span class="cov10" title="1635">if existing := header.Get(key); existing != "" </span>{
-                <span class="cov0" title="0">header.Set(key, existing+", "+value)
-</span>        } else {
-                <span class="cov10" title="1635">header.Set(key, value)
-</span>        }
+        <span class="cov10" title="1596">values := slices.DeleteFunc(header.Values(key), func(v string) bool </span>{ <span class="cov0" title="0">return v == "" }</span>)
+        <span class="cov10" title="1596">header.Set(key, strings.Join(append(values, value), ", "))</span>
 }
 
 // injectForwardingHeaders adds RFC 7239 Forwarded and/or de-facto
@@ -2152,7 +2311,7 @@ func GenerateViaPseudonym() string {
 // RFC 9110 §7.6.3. The entry identifies this proxy instance using the
 // protocol version received and the proxy's pseudonym.
 func injectVia(header http.Header, proto, pseudonym string) {
-        <span class="cov10" title="1635">appendHeaderValue(header, headerVia, proto+" "+pseudonym)
+        <span class="cov10" title="1596">appendHeaderValue(header, headerVia, proto+" "+pseudonym)
 </span>}
 
 // writeConnectOK writes a raw CONNECT 2xx response to conn without using
@@ -2252,7 +2411,7 @@ func writeMaxForwardsResponse(conn net.Conn, req *http.Request) {
 }
 </pre>
 		
-		<pre class="file" id="file11" style="display: none">package proxy
+		<pre class="file" id="file13" style="display: none">package proxy
 
 import (
         "cmp"
@@ -2292,29 +2451,29 @@ type NoProxyMatcher struct {
 // returns a ready-to-use NoProxyMatcher. Each pattern is classified at parse
 // time so that Match performs no allocations on the hot path.
 func NewNoProxyMatcher(patterns string) *NoProxyMatcher {
-        <span class="cov7" title="1014">m := &amp;NoProxyMatcher{}
+        <span class="cov7" title="1020">m := &amp;NoProxyMatcher{}
         for _, pat := range SplitCSV(patterns) </span>{
-                <span class="cov10" title="21064">rule := noProxyRule{raw: pat}
+                <span class="cov10" title="21376">rule := noProxyRule{raw: pat}
                 if pat == "*" </span>{
                         <span class="cov6" title="272">rule.kind = ruleAll
-</span>                } else <span class="cov9" title="20792">if prefix, err := netip.ParsePrefix(pat); err == nil </span>{
-                        <span class="cov7" title="2009">rule.kind = ruleCIDR
+</span>                } else <span class="cov9" title="21104">if prefix, err := netip.ParsePrefix(pat); err == nil </span>{
+                        <span class="cov7" title="2156">rule.kind = ruleCIDR
                         rule.prefix = prefix
-</span>                } else <span class="cov9" title="18783">if ip, err := netip.ParseAddr(pat); err == nil </span>{
-                        <span class="cov8" title="2833">rule.kind = ruleIP
+</span>                } else <span class="cov9" title="18948">if ip, err := netip.ParseAddr(pat); err == nil </span>{
+                        <span class="cov8" title="2998">rule.kind = ruleIP
                         rule.ip = ip
 </span>                } else <span class="cov9" title="15950">if suffix := strings.TrimPrefix(pat, "*"); strings.HasPrefix(suffix, ".") </span>{
-                        <span class="cov8" title="2481">rule.kind = ruleWildcard
+                        <span class="cov8" title="2479">rule.kind = ruleWildcard
 </span>                        // Normalize to a leading-dot suffix regardless of whether the
                         // caller wrote "*.corp.com" or ".corp.com".
-                        <span class="cov8" title="2481">rule.suffix = strings.ToLower(suffix)
+                        <span class="cov8" title="2479">rule.suffix = strings.ToLower(suffix)
 </span>                } else {
-                        <span class="cov9" title="13469">rule.kind = ruleHostname
+                        <span class="cov9" title="13471">rule.kind = ruleHostname
                         rule.host = strings.ToLower(pat)
 </span>                }
-                <span class="cov10" title="21064">m.rules = append(m.rules, rule)</span>
+                <span class="cov10" title="21376">m.rules = append(m.rules, rule)</span>
         }
-        <span class="cov7" title="1014">return m</span>
+        <span class="cov7" title="1020">return m</span>
 }
 
 // matches reports whether this single rule covers the given host. hostIP is
@@ -2322,18 +2481,18 @@ func NewNoProxyMatcher(patterns string) *NoProxyMatcher {
 // invalid Addr never equals a rule IP nor is contained by a rule prefix, so no
 // separate validity check is needed.
 func (r noProxyRule) matches(host string, hostIP netip.Addr) bool {
-        <span class="cov9" title="18296">switch r.kind </span>{
+        <span class="cov9" title="18614">switch r.kind </span>{
         case ruleAll:
                 <span class="cov3" title="24">return true</span>
         case ruleHostname:
-                <span class="cov9" title="12057">return host == r.host</span>
+                <span class="cov9" title="12059">return host == r.host</span>
         case ruleWildcard:
                 // ".corp.com" matches the base domain "corp.com" and any subdomain.
-                <span class="cov7" title="1880">return host == r.suffix[1:] || strings.HasSuffix(host, r.suffix)</span>
+                <span class="cov7" title="1884">return host == r.suffix[1:] || strings.HasSuffix(host, r.suffix)</span>
         case ruleIP:
-                <span class="cov8" title="2572">return hostIP == r.ip</span>
+                <span class="cov8" title="2737">return hostIP == r.ip</span>
         default: // ruleCIDR
-                <span class="cov7" title="1763">return r.prefix.Contains(hostIP)</span>
+                <span class="cov7" title="1910">return r.prefix.Contains(hostIP)</span>
         }
 }
 
@@ -2342,24 +2501,24 @@ func (r noProxyRule) matches(host string, hostIP netip.Addr) bool {
 // callers can include it in debug log messages.
 func (m *NoProxyMatcher) Match(host string) (matched bool, pattern string) {
         // Strip port if present.
-        <span class="cov7" title="1014">if h, _, err := net.SplitHostPort(host); err == nil </span>{
-                <span class="cov4" title="53">host = h
+        <span class="cov7" title="1020">if h, _, err := net.SplitHostPort(host); err == nil </span>{
+                <span class="cov4" title="52">host = h
 </span>        } else {
                 // Bare bracketed IPv6 literal with no port must lose its brackets to
                 // parse as an IP for IP/CIDR rule matching.
-                <span class="cov7" title="961">host = stripIPv6Brackets(host)
+                <span class="cov7" title="968">host = stripIPv6Brackets(host)
 </span>        }
-        <span class="cov7" title="1014">host = strings.ToLower(host)
+        <span class="cov7" title="1020">host = strings.ToLower(host)
 </span>
         // Try to parse as an IP once so we can use it for IP/CIDR rules.
-        <span class="cov7" title="1014">hostIP, _ := netip.ParseAddr(host)
+        <span class="cov7" title="1020">hostIP, _ := netip.ParseAddr(host)
 </span>
-        <span class="cov7" title="1014">for _, rule := range m.rules </span>{
-                <span class="cov9" title="18296">if rule.matches(host, hostIP) </span>{
-                        <span class="cov5" title="103">return true, rule.raw
+        <span class="cov7" title="1020">for _, rule := range m.rules </span>{
+                <span class="cov9" title="18614">if rule.matches(host, hostIP) </span>{
+                        <span class="cov5" title="105">return true, rule.raw
 </span>                }
         }
-        <span class="cov7" title="911">return false, ""</span>
+        <span class="cov7" title="915">return false, ""</span>
 }
 
 // ResolveNoProxy returns the effective no-proxy value by applying the
@@ -2370,13 +2529,38 @@ func ResolveNoProxy(flagValue string) string {
 </span>}
 </pre>
 		
-		<pre class="file" id="file12" style="display: none">package proxy
+		<pre class="file" id="file14" style="display: none">package proxy
+
+import (
+        "net/http"
+        "strings"
+)
+
+// keepEmptyOptionsPath makes req keep a request target without a path when it
+// is written, if it is an OPTIONS request. OPTIONS without a path asks about
+// the server as a whole and OPTIONS with "/" about one resource (RFC 9110
+// §4.2.3), but net/http writes "/" for both. An origin server gets "*"
+// (RFC 9112 §3.2.4), another proxy the target as the client sent it.
+func keepEmptyOptionsPath(req *http.Request, toProxy bool) {
+        <span class="cov0" title="0">if req.Method != http.MethodOptions || req.URL.Host == "" || req.URL.Path != "" </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if toProxy </span>{
+                <span class="cov0" title="0">target, _, _ := strings.Cut(req.RequestURI, "?")
+                _, authority, _ := strings.Cut(target, "://")
+</span>                // RFC 9110 §4.2.4: userinfo is not passed on.
+                <span class="cov0" title="0">req.URL.Opaque = "//" + authority[strings.LastIndexByte(authority, '@')+1:]
+</span>        } else <span class="cov0" title="0">if req.URL.RawQuery == "" &amp;&amp; !req.URL.ForceQuery </span>{
+                <span class="cov0" title="0">req.URL.Opaque = "*"
+</span>        }
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package proxy
 
 import (
         "bufio"
         "errors"
-        "fmt"
-        "io"
         "log/slog"
         "net"
         "net/http"
@@ -2418,40 +2602,40 @@ func logTECLConflict(direction string, te []string, cl string) {
 // splits them into two distinct headers — this is indistinguishable from
 // an intentional dual-header response and cannot be detected here.
 func validateResponseHeaderBytes(resp *http.Response) *proxyError {
-        <span class="cov7" title="3417">for name, values := range resp.Header </span>{
-                <span class="cov8" title="12597">if !isValidFieldName(name) </span>{
+        <span class="cov7" title="3346">for name, values := range resp.Header </span>{
+                <span class="cov8" title="12772">if !isValidFieldName(name) </span>{
                         <span class="cov3" title="24">return errMalformedResponseHeader
 </span>                }
-                <span class="cov8" title="12573">if slices.ContainsFunc(values, hasForbiddenFieldValueByte) </span>{
+                <span class="cov8" title="12748">if slices.ContainsFunc(values, hasForbiddenFieldValueByte) </span>{
                         <span class="cov1" title="3">return errMalformedResponseHeader
 </span>                }
         }
-        <span class="cov7" title="3390">return nil</span>
+        <span class="cov7" title="3319">return nil</span>
 }
 
 // isValidFieldName reports whether name contains only RFC 9110 §5.1 tchar
 // characters. Used to reject upstream response header names containing
 // control characters introduced via a response-splitting attempt.
 func isValidFieldName(name string) bool {
-        <span class="cov8" title="12670">if name == "" </span>{
+        <span class="cov8" title="12845">if name == "" </span>{
                 <span class="cov3" title="32">return false
 </span>        }
-        <span class="cov8" title="12638">for i := 0; i &lt; len(name); i++ </span>{
-                <span class="cov10" title="81624">c := name[i]
+        <span class="cov8" title="12813">for i := 0; i &lt; len(name); i++ </span>{
+                <span class="cov10" title="81249">c := name[i]
                 switch </span>{
                 case c &gt;= 'a' &amp;&amp; c &lt;= 'z',
                         c &gt;= 'A' &amp;&amp; c &lt;= 'Z',
                         c &gt;= '0' &amp;&amp; c &lt;= '9':
-                        <span class="cov9" title="73270">continue</span>
+                        <span class="cov9" title="72727">continue</span>
                 }
-                <span class="cov8" title="8354">switch c </span>{
+                <span class="cov8" title="8522">switch c </span>{
                 case '!', '#', '$', '%', '&amp;', '\'', '*', '+', '-', '.',
                         '^', '_', '`', '|', '~':
-                        <span class="cov8" title="8342">continue</span>
+                        <span class="cov8" title="8510">continue</span>
                 }
                 <span class="cov2" title="12">return false</span>
         }
-        <span class="cov8" title="12626">return true</span>
+        <span class="cov8" title="12801">return true</span>
 }
 
 // hasForbiddenFieldValueByte reports whether v contains any octet forbidden
@@ -2460,16 +2644,16 @@ func isValidFieldName(name string) bool {
 // obs-text (0x80-0xFF) is also permitted because senders MAY emit it and
 // recipients SHOULD pass it through.
 func hasForbiddenFieldValueByte(v string) bool {
-        <span class="cov8" title="15859">for i := 0; i &lt; len(v); i++ </span>{
-                <span class="cov9" title="81367">c := v[i]
+        <span class="cov8" title="16391">for i := 0; i &lt; len(v); i++ </span>{
+                <span class="cov9" title="81002">c := v[i]
                 if c == '\t' </span>{
-                        <span class="cov6" title="649">continue</span>
+                        <span class="cov6" title="648">continue</span>
                 }
-                <span class="cov9" title="80718">if c &lt; 0x20 || c == 0x7F </span>{
+                <span class="cov9" title="80354">if c &lt; 0x20 || c == 0x7F </span>{
                         <span class="cov2" title="7">return true
 </span>                }
         }
-        <span class="cov8" title="15852">return false</span>
+        <span class="cov8" title="16384">return false</span>
 }
 
 // validateResponseContentLength checks the upstream response for invalid
@@ -2479,27 +2663,27 @@ func validateResponseContentLength(resp *http.Response) *proxyError {
         // Collect all individual values; headers may be comma-separated per
         // RFC 9110 §5.6.1. Compare numerically so that semantically equal
         // values like "042" and "42" are not rejected.
-        <span class="cov7" title="1978">var first uint64
+        <span class="cov7" title="1945">var first uint64
         var seen bool
         for _, v := range resp.Header[headerContentLength] </span>{
-                <span class="cov6" title="1648">for part := range strings.SplitSeq(v, ",") </span>{
-                        <span class="cov7" title="1967">part = strings.TrimSpace(part)
+                <span class="cov6" title="1627">for part := range strings.SplitSeq(v, ",") </span>{
+                        <span class="cov7" title="1946">part = strings.TrimSpace(part)
                         if part == "" </span>{
                                 <span class="cov6" title="662">continue</span>
                         }
-                        <span class="cov6" title="1305">n, err := strconv.ParseUint(part, 10, 64)
+                        <span class="cov6" title="1284">n, err := strconv.ParseUint(part, 10, 64)
                         if err != nil </span>{
                                 <span class="cov4" title="50">return errInvalidContentLength
 </span>                        }
-                        <span class="cov6" title="1255">if !seen </span>{
-                                <span class="cov6" title="779">first = n
+                        <span class="cov6" title="1234">if !seen </span>{
+                                <span class="cov6" title="758">first = n
                                 seen = true
 </span>                        } else <span class="cov5" title="476">if n != first </span>{
                                 <span class="cov2" title="4">return errInvalidContentLength
 </span>                        }
                 }
         }
-        <span class="cov7" title="1924">return nil</span>
+        <span class="cov7" title="1891">return nil</span>
 }
 
 // errContentLengthInvalid is a sentinel error returned by readUpstreamResponse
@@ -2526,7 +2710,7 @@ var errMalformedResponse = errors.New("malformed upstream response header")
 // can send a 502. Other parse failures are returned unchanged for callers to
 // pass to handleUpstreamResponseError.
 func readUpstreamResponse(upstreamReader *bufio.Reader, req *http.Request, pseudonym string) (*http.Response, error) {
-        <span class="cov6" title="1635">resp, err := http.ReadResponse(upstreamReader, req)
+        <span class="cov6" title="1596">resp, err := http.ReadResponse(upstreamReader, req)
         if err != nil </span>{
                 // E2 (RFC 9112 §6.1): Go's ReadResponse rejects responses
                 // with invalid Content-Length (e.g. non-numeric values,
@@ -2549,7 +2733,7 @@ func readUpstreamResponse(upstreamReader *bufio.Reader, req *http.Request, pseud
         // invalid Content-Length values before this point, but our
         // validator catches edge cases (e.g. comma-separated differing
         // values) and guards against future Go stdlib changes.
-        <span class="cov6" title="1635">if pe := validateResponseContentLength(resp); pe != nil </span>{
+        <span class="cov6" title="1596">if pe := validateResponseContentLength(resp); pe != nil </span>{
                 <span class="cov0" title="0">_ = resp.Body.Close()
                 return nil, errContentLengthInvalid
 </span>        }
@@ -2558,14 +2742,14 @@ func readUpstreamResponse(upstreamReader *bufio.Reader, req *http.Request, pseud
         // names or values contain forbidden control octets (response-splitting
         // defence-in-depth). Go's textproto parser already rejects most such
         // content, but a bare CR mid-value or a NUL byte can survive parsing.
-        <span class="cov6" title="1635">if pe := validateResponseHeaderBytes(resp); pe != nil </span>{
+        <span class="cov6" title="1596">if pe := validateResponseHeaderBytes(resp); pe != nil </span>{
                 <span class="cov0" title="0">_ = resp.Body.Close()
                 return nil, errMalformedResponse
 </span>        }
 
         // RFC 9112 §6.1: if both Transfer-Encoding and Content-Length
         // are present in the response, remove Content-Length.
-        <span class="cov6" title="1635">if cl := resp.Header.Get(headerContentLength); len(resp.TransferEncoding) &gt; 0 &amp;&amp; cl != "" </span>{
+        <span class="cov6" title="1596">if cl := resp.Header.Get(headerContentLength); len(resp.TransferEncoding) &gt; 0 &amp;&amp; cl != "" </span>{
                 <span class="cov0" title="0">logTECLConflict("response", resp.TransferEncoding, cl)
                 resp.Header.Del(headerContentLength)
 </span>                // Reset to -1 so resp.Write uses chunked framing instead
@@ -2576,12 +2760,12 @@ func readUpstreamResponse(upstreamReader *bufio.Reader, req *http.Request, pseud
         // B3 (RFC 9110 §11.7.2): Proxy-Authenticate is hop-by-hop — it applies
         // only between the client and the next inbound proxy. Strip it before
         // relaying the response downstream.
-        <span class="cov6" title="1635">resp.Header.Del(headerProxyAuthenticate)
+        <span class="cov6" title="1596">resp.Header.Del(headerProxyAuthenticate)
 </span>
         // RFC 9110 §7.6.3: a forward proxy MUST add Via to responses.
-        <span class="cov6" title="1635">injectVia(resp.Header, resp.Proto, pseudonym)
+        <span class="cov6" title="1596">injectVia(resp.Header, resp.Proto, pseudonym)
 </span>
-        <span class="cov6" title="1635">return resp, nil</span>
+        <span class="cov6" title="1596">return resp, nil</span>
 }
 
 // isInterimResponse reports whether resp is a 1xx interim response that the
@@ -2589,7 +2773,7 @@ func readUpstreamResponse(upstreamReader *bufio.Reader, req *http.Request, pseud
 // Protocols is excluded: it is the final response of a protocol upgrade, and
 // the HTTP message stream ends there.
 func isInterimResponse(resp *http.Response) bool {
-        <span class="cov6" title="1635">return resp.StatusCode &gt;= 100 &amp;&amp; resp.StatusCode &lt; 200 &amp;&amp;
+        <span class="cov6" title="1596">return resp.StatusCode &gt;= 100 &amp;&amp; resp.StatusCode &lt; 200 &amp;&amp;
                 resp.StatusCode != http.StatusSwitchingProtocols
 </span>}
 
@@ -2598,7 +2782,7 @@ func isInterimResponse(resp *http.Response) bool {
 // client, while any HTTP/1.1-or-later client MUST be able to accept one it did
 // not ask for.
 func clientCannotParseInterim(req *http.Request) bool {
-        <span class="cov6" title="1507">return !req.ProtoAtLeast(1, 1)
+        <span class="cov6" title="1469">return !req.ProtoAtLeast(1, 1)
 </span>}
 
 // relayInterimResponse relays one interim response to the client, or drops it
@@ -2606,22 +2790,12 @@ func clientCannotParseInterim(req *http.Request) bool {
 // the proxy's Via header, which RFC 9110 §7.6.3 requires on every forwarded
 // response. A write error means the client connection is gone.
 func relayInterimResponse(client net.Conn, req *http.Request, resp *http.Response) error {
-        <span class="cov6" title="1507">defer func() </span>{ <span class="cov6" title="1507">_ = resp.Body.Close() }</span>()
-        <span class="cov6" title="1507">if clientCannotParseInterim(req) </span>{
-                <span class="cov5" title="372">return nil
+        <span class="cov6" title="1469">defer func() </span>{ <span class="cov6" title="1469">_ = resp.Body.Close() }</span>()
+        <span class="cov6" title="1469">if clientCannotParseInterim(req) </span>{
+                <span class="cov5" title="389">return nil
 </span>        }
-        <span class="cov6" title="1135">var buf strings.Builder
-        fmt.Fprintf(&amp;buf, "%s %s\r\n", resp.Proto, resp.Status)
-        if err := resp.Header.WriteSubset(&amp;buf, map[string]bool{
-                headerContentLength: true,
-                "Transfer-Encoding": true,
-                headerTrailer:       true,
-        }); err != nil </span>{
-                <span class="cov0" title="0">return err
-</span>        }
-        <span class="cov6" title="1135">buf.WriteString("\r\n")
-        _, err := io.WriteString(client, buf.String())
-        return err</span>
+        <span class="cov6" title="1080">resp.Close = false // the final response decides
+        return writeResponseHead(client, resp, false)</span>
 }
 
 // exchangeRequest reads responses while an Expect upload is being written, so
@@ -2707,13 +2881,13 @@ func exchangeRequest(client, upstream net.Conn, req *http.Request, writeRequest 
 // err reports any other failure, including a rejected interim response header.
 // Both are nil on success.
 func readThroughInterim(client net.Conn, req *http.Request, readOne func() (*http.Response, error)) (resp *http.Response, clientWriteErr, err error) {
-        <span class="cov4" title="128">for </span>{
-                <span class="cov6" title="1635">resp, readErr := readOne()
+        <span class="cov4" title="127">for </span>{
+                <span class="cov6" title="1596">resp, readErr := readOne()
                 if readErr != nil </span>{
                         <span class="cov0" title="0">return nil, nil, readErr
 </span>                }
-                <span class="cov6" title="1635">if !isInterimResponse(resp) </span>{
-                        <span class="cov4" title="128">return resp, nil, nil
+                <span class="cov6" title="1596">if !isInterimResponse(resp) </span>{
+                        <span class="cov4" title="127">return resp, nil, nil
 </span>                }
                 // The interim response is serialized to the client by hand
                 // (relayInterimResponse), so its header field names and values must be
@@ -2722,18 +2896,83 @@ func readThroughInterim(client net.Conn, req *http.Request, readOne func() (*htt
                 // path has already checked in readUpstreamResponse; the -noproxy path
                 // has no wider response validation, so the check belongs at this shared
                 // seam, before any byte is serialized.
-                <span class="cov6" title="1507">if pe := validateResponseHeaderBytes(resp); pe != nil </span>{
+                <span class="cov6" title="1469">if pe := validateResponseHeaderBytes(resp); pe != nil </span>{
                         <span class="cov0" title="0">_ = resp.Body.Close()
                         return nil, nil, errMalformedResponse
 </span>                }
-                <span class="cov6" title="1507">if werr := relayInterimResponse(client, req, resp); werr != nil </span>{
+                <span class="cov6" title="1469">if werr := relayInterimResponse(client, req, resp); werr != nil </span>{
                         <span class="cov0" title="0">return nil, werr, nil
 </span>                }
         }
 }
 </pre>
 		
-		<pre class="file" id="file13" style="display: none">package proxy
+		<pre class="file" id="file16" style="display: none">package proxy
+
+import (
+        "fmt"
+        "io"
+        "net"
+        "net/http"
+        "strconv"
+        "strings"
+)
+
+// relayResponse writes resp, the answer to resp.Request, to the client. When
+// the server stops part-way through a body that only the end of the connection
+// delimits, an orderly close would make the message look complete (RFC 9112
+// §8), so the client connection is reset instead.
+func relayResponse(conn net.Conn, resp *http.Response) error {
+        <span class="cov0" title="0">if endsAtHead(resp) </span>{
+                <span class="cov0" title="0">return writeResponseHead(conn, resp, resp.StatusCode != http.StatusNoContent)
+</span>        }
+        <span class="cov0" title="0">if !resp.Request.ProtoAtLeast(1, 1) </span>{
+                // RFC 9112 §6.1: an HTTP/1.0 client gets no Transfer-Encoding. The end
+                // of the connection delimits the decoded body.
+                <span class="cov0" title="0">resp.TransferEncoding = nil
+</span>        }
+        <span class="cov0" title="0">endsWithConnection := resp.ContentLength &lt; 0 &amp;&amp; len(resp.TransferEncoding) == 0
+        err := resp.Write(conn)
+        if tc, ok := conn.(*net.TCPConn); ok &amp;&amp; err != nil &amp;&amp; endsWithConnection </span>{
+                <span class="cov0" title="0">_ = tc.SetLinger(0)
+                _ = tc.Close()
+</span>        }
+        <span class="cov0" title="0">return err</span>
+}
+
+// endsAtHead reports whether resp ends at the empty line after its header
+// section, whatever framing fields it carries (RFC 9112 §6.3).
+func endsAtHead(resp *http.Response) bool {
+        <span class="cov0" title="0">return resp.Request.Method == http.MethodHead ||
+                resp.StatusCode == http.StatusNoContent || resp.StatusCode == http.StatusNotModified
+</span>}
+
+// writeResponseHead writes a response that has no body. Response.Write cannot
+// do it: it drops the Content-Length of a 304, sends a last chunk after a
+// chunked 204 or 304, and announces a close for a HEAD response without
+// Content-Length. The caller must have validated the header bytes.
+func writeResponseHead(w io.Writer, resp *http.Response, withLength bool) error {
+        <span class="cov10" title="1080">code := strconv.Itoa(resp.StatusCode)
+        reason := strings.TrimPrefix(strings.TrimPrefix(resp.Status, code), " ")
+        var buf strings.Builder
+        fmt.Fprintf(&amp;buf, "HTTP/%d.%d %s %s\r\n", resp.ProtoMajor, resp.ProtoMinor, code, reason)
+        if err := resp.Header.WriteSubset(&amp;buf, map[string]bool{
+                headerContentLength: !withLength,
+                "Transfer-Encoding": true,
+                headerTrailer:       true,
+        }); err != nil </span>{
+                <span class="cov0" title="0">return err
+</span>        }
+        <span class="cov10" title="1080">if resp.Close </span>{
+                <span class="cov0" title="0">buf.WriteString("Connection: close\r\n")
+</span>        }
+        <span class="cov10" title="1080">buf.WriteString("\r\n")
+        _, err := io.WriteString(w, buf.String())
+        return err</span>
+}
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package proxy
 
 import (
         "context"
@@ -2771,21 +3010,61 @@ func (b *acceptBackoff) next() time.Duration {
 // reset restores the initial wait after a successful Accept.
 func (b *acceptBackoff) reset() { <span class="cov0" title="0">b.delay = 0 }</span>
 
+// sessionSlots bounds how many client sessions run at once. A nil value sets
+// no limit.
+type sessionSlots chan struct{}
+
+func newSessionSlots(limit int) sessionSlots {
+        <span class="cov0" title="0">if limit &lt;= 0 </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+        <span class="cov0" title="0">return make(sessionSlots, limit)</span>
+}
+
+// acquire waits for a free slot. It reports false when ctx ends first.
+func (s sessionSlots) acquire(ctx context.Context) bool {
+        <span class="cov0" title="0">if s == nil </span>{
+                <span class="cov0" title="0">return true
+</span>        }
+        <span class="cov0" title="0">select </span>{
+        case s &lt;- struct{}{}:
+                <span class="cov0" title="0">return true</span>
+        case &lt;-ctx.Done():
+                <span class="cov0" title="0">return false</span>
+        }
+}
+
+// release frees a slot taken by acquire.
+func (s sessionSlots) release() {
+        <span class="cov0" title="0">if s != nil </span>{
+                <span class="cov0" title="0">&lt;-s
+</span>        }
+}
+
 // Serve runs the accept loop until ctx is cancelled, then drains in-flight
 // connections. On cancellation the listener is closed and the function waits
 // up to drainTimeout for active session goroutines to finish before
-// returning. The listener is assumed to already have any concurrency limit
-// (netutil.LimitListener) applied by the caller.
+// returning.
+//
+// At most cfg.MaxConns sessions run at once: when all slots are taken, the
+// loop stops accepting until a session ends, and new clients wait in the
+// listen backlog. The limit is held here, not in a wrapped net.Conn, because a
+// wrapper hides the connection's CloseWrite and so breaks tunnel half-close.
 func Serve(ctx context.Context, l net.Listener, cfg Config, drainTimeout time.Duration) {
         <span class="cov0" title="0">var wg sync.WaitGroup
+        slots := newSessionSlots(cfg.MaxConns)
         acceptDone := make(chan struct{})
         go func() </span>{
                 <span class="cov0" title="0">defer close(acceptDone)
                 var backoff acceptBackoff
                 for </span>{
+                        <span class="cov0" title="0">if !slots.acquire(ctx) </span>{
+                                <span class="cov0" title="0">return
+</span>                        }
                         <span class="cov0" title="0">conn, err := l.Accept()
                         if err != nil </span>{
-                                <span class="cov0" title="0">select </span>{
+                                <span class="cov0" title="0">slots.release()
+                                select </span>{
                                 case &lt;-ctx.Done():
                                         <span class="cov0" title="0">return</span>
                                 default:<span class="cov0" title="0"></span>
@@ -2803,7 +3082,8 @@ func Serve(ctx context.Context, l net.Listener, cfg Config, drainTimeout time.Du
                         }
                         <span class="cov0" title="0">backoff.reset()
                         wg.Go(func() </span>{
-                                <span class="cov0" title="0">handleClientCtx(ctx, conn, cfg)
+                                <span class="cov0" title="0">defer slots.release()
+                                handleClientCtx(ctx, conn, cfg)
 </span>                        })
                 }
         }()
@@ -2827,7 +3107,7 @@ func Serve(ctx context.Context, l net.Listener, cfg Config, drainTimeout time.Du
 }
 </pre>
 		
-		<pre class="file" id="file14" style="display: none">package proxy
+		<pre class="file" id="file18" style="display: none">package proxy
 
 import (
         "crypto/tls"
@@ -2960,7 +3240,7 @@ func trackTunnelActivity(conn net.Conn, clock *tunnelClock) net.Conn {
 }
 </pre>
 		
-		<pre class="file" id="file15" style="display: none">//go:build unix
+		<pre class="file" id="file19" style="display: none">//go:build unix
 
 package proxy
 
