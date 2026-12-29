@@ -2,7 +2,10 @@ fuzz_header_byte_validators
 fuzz_same_host
 fuzz_content_length_values
 fuzz_connect_port_chain
+fuzz_fast_heads_match_general_path
 fuzz_upstream_response_framing
 fuzz_no_proxy_match
+fuzz_kdc_reply
 fuzz_read_through_interim
+fuzz_path_octets
 fuzz_ip_allowlist_chain
