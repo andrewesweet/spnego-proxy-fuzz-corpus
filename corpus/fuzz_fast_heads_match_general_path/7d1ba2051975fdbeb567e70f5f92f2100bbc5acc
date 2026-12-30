@@ -1,0 +1,10 @@
+SHTTP/1.1 200  
+CONNECT*l*2:1.1 200 
+CONNECT*l*: 
+CONNECT*l*:*: HT.1 200 
+CONNECT*l*:*H*** 
+CONNECT*l*:*: TP***
+
+,ÌS
+
+ÿÿ

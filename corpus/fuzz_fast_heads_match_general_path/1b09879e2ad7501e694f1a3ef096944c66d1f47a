@@ -1,0 +1,20 @@
+SHTTP/1.1 200 PATCH:
+****:*P/1.
+****PATCH:
+****CH:TTP/1.1 200 H**
+DTAP:*P/1.
+****PATCH:
+****CH:
+***H:
+******:*P/1
+DTAP:*P/1.
+****PA*$**CH:TTP/1.1 200 H**
+DTAP:*P/1.
+****PAPCH:
+***P/1.1 200 *Q
+
+¶CH:T
+*:
+*****:*P/0.
+SHTTP/1¶****PAT#CH:
+**CH:
