@@ -71,7 +71,7 @@
 				
 				<option value="file7">/github/workspace/build-out/src/spnego-proxy/internal/proxy/dial.go (3.8%)</option>
 				
-				<option value="file8">/github/workspace/build-out/src/spnego-proxy/internal/proxy/direct.go (11.3%)</option>
+				<option value="file8">/github/workspace/build-out/src/spnego-proxy/internal/proxy/direct.go (11.0%)</option>
 				
 				<option value="file9">/github/workspace/build-out/src/spnego-proxy/internal/proxy/errors.go (0.0%)</option>
 				
@@ -81,9 +81,9 @@
 				
 				<option value="file12">/github/workspace/build-out/src/spnego-proxy/internal/proxy/fast_relay.go (1.6%)</option>
 				
-				<option value="file13">/github/workspace/build-out/src/spnego-proxy/internal/proxy/forward.go (7.2%)</option>
+				<option value="file13">/github/workspace/build-out/src/spnego-proxy/internal/proxy/forward.go (7.1%)</option>
 				
-				<option value="file14">/github/workspace/build-out/src/spnego-proxy/internal/proxy/head_reader.go (65.1%)</option>
+				<option value="file14">/github/workspace/build-out/src/spnego-proxy/internal/proxy/head_reader.go (65.4%)</option>
 				
 				<option value="file15">/github/workspace/build-out/src/spnego-proxy/internal/proxy/headers.go (56.2%)</option>
 				
@@ -105,31 +105,33 @@
 				
 				<option value="file24">/github/workspace/build-out/src/spnego-proxy/internal/proxy/response_timeout.go (0.0%)</option>
 				
-				<option value="file25">/github/workspace/build-out/src/spnego-proxy/internal/proxy/response_write.go (29.0%)</option>
+				<option value="file25">/github/workspace/build-out/src/spnego-proxy/internal/proxy/response_write.go (25.7%)</option>
 				
-				<option value="file26">/github/workspace/build-out/src/spnego-proxy/internal/proxy/server.go (0.0%)</option>
+				<option value="file26">/github/workspace/build-out/src/spnego-proxy/internal/proxy/send_room_linux.go (0.0%)</option>
 				
-				<option value="file27">/github/workspace/build-out/src/spnego-proxy/internal/proxy/setup.go (0.0%)</option>
+				<option value="file27">/github/workspace/build-out/src/spnego-proxy/internal/proxy/server.go (0.0%)</option>
 				
-				<option value="file28">/github/workspace/build-out/src/spnego-proxy/internal/proxy/splice_linux.go (0.0%)</option>
+				<option value="file28">/github/workspace/build-out/src/spnego-proxy/internal/proxy/setup.go (0.0%)</option>
 				
-				<option value="file29">/github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go (0.4%)</option>
+				<option value="file29">/github/workspace/build-out/src/spnego-proxy/internal/proxy/splice_linux.go (0.0%)</option>
 				
-				<option value="file30">/github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_guard.go (0.0%)</option>
+				<option value="file30">/github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go (0.4%)</option>
 				
-				<option value="file31">/github/workspace/build-out/src/spnego-proxy/internal/proxy/token_mint.go (0.0%)</option>
+				<option value="file31">/github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_guard.go (0.0%)</option>
 				
-				<option value="file32">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_copy_linux.go (0.0%)</option>
+				<option value="file32">/github/workspace/build-out/src/spnego-proxy/internal/proxy/token_mint.go (0.0%)</option>
 				
-				<option value="file33">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_socket_linux.go (0.0%)</option>
+				<option value="file33">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_copy_linux.go (0.0%)</option>
 				
-				<option value="file34">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_socket_unix.go (0.0%)</option>
+				<option value="file34">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_socket_linux.go (0.0%)</option>
 				
-				<option value="file35">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write.go (0.0%)</option>
+				<option value="file35">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_socket_unix.go (0.0%)</option>
 				
-				<option value="file36">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write_unix.go (0.0%)</option>
+				<option value="file36">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write.go (0.0%)</option>
 				
-				<option value="file37">/github/workspace/build-out/src/spnego-proxy/internal/proxy/upload.go (0.0%)</option>
+				<option value="file37">/github/workspace/build-out/src/spnego-proxy/internal/proxy/tunnel_write_unix.go (0.0%)</option>
+				
+				<option value="file38">/github/workspace/build-out/src/spnego-proxy/internal/proxy/upload.go (0.0%)</option>
 				
 				</select>
 			</div>
@@ -672,6 +674,7 @@ type ForwardingConfig struct {
 type Config struct {
         tunnels     *sync.RWMutex
         force       context.Context
+        patient     func() bool // whether a slow client may keep an answer waiting
         Upstream    string
         Provider    TokenProvider
         Pseudonym   string
@@ -703,8 +706,8 @@ type TokenProvider interface {
 func SplitCSV(s string) []string {
         <span class="cov7" title="2057">var out []string
         for part := range strings.SplitSeq(s, ",") </span>{
-                <span class="cov10" title="37459">if part = strings.TrimSpace(part); part != "" </span>{
-                        <span class="cov9" title="31203">out = append(out, part)
+                <span class="cov10" title="37439">if part = strings.TrimSpace(part); part != "" </span>{
+                        <span class="cov9" title="31188">out = append(out, part)
 </span>                }
         }
         <span class="cov7" title="2057">return out</span>
@@ -712,54 +715,54 @@ func SplitCSV(s string) []string {
 
 // ParseAllowList parses a comma-separated string of IPs and CIDR ranges into *net.IPNet entries.
 func ParseAllowList(s string) ([]*net.IPNet, error) {
-        <span class="cov6" title="575">var nets []*net.IPNet
+        <span class="cov6" title="573">var nets []*net.IPNet
         for _, entry := range SplitCSV(s) </span>{
-                <span class="cov8" title="4234">if strings.Contains(entry, "/") </span>{
-                        <span class="cov7" title="1405">_, ipNet, err := net.ParseCIDR(entry)
+                <span class="cov8" title="4301">if strings.Contains(entry, "/") </span>{
+                        <span class="cov7" title="1402">_, ipNet, err := net.ParseCIDR(entry)
                         if err != nil </span>{
-                                <span class="cov3" title="13">return nil, fmt.Errorf("invalid CIDR %q: %w", entry, err)
+                                <span class="cov3" title="11">return nil, fmt.Errorf("invalid CIDR %q: %w", entry, err)
 </span>                        }
-                        <span class="cov7" title="1392">nets = append(nets, ipNet)</span>
+                        <span class="cov7" title="1391">nets = append(nets, ipNet)</span>
                 } else {
-                        <span class="cov7" title="2829">ip := net.ParseIP(entry)
+                        <span class="cov7" title="2899">ip := net.ParseIP(entry)
                         if ip == nil </span>{
                                 <span class="cov6" title="363">return nil, fmt.Errorf("invalid IP address: %q", entry)
 </span>                        }
-                        <span class="cov7" title="2466">bits := 32
+                        <span class="cov7" title="2536">bits := 32
                         if ip.To4() == nil </span>{
-                                <span class="cov7" title="2050">bits = 128
+                                <span class="cov7" title="2135">bits = 128
 </span>                        }
-                        <span class="cov7" title="2466">nets = append(nets, &amp;net.IPNet{IP: ip, Mask: net.CIDRMask(bits, bits)})</span>
+                        <span class="cov7" title="2536">nets = append(nets, &amp;net.IPNet{IP: ip, Mask: net.CIDRMask(bits, bits)})</span>
                 }
         }
         <span class="cov5" title="199">return nets, nil</span>
 }
 
 func ipAllowed(ip net.IP, allowList []*net.IPNet) bool {
-        <span class="cov6" title="575">if len(allowList) == 0 </span>{
-                <span class="cov6" title="434">return true
+        <span class="cov6" title="573">if len(allowList) == 0 </span>{
+                <span class="cov6" title="433">return true
 </span>        }
-        <span class="cov5" title="141">for _, n := range allowList </span>{
-                <span class="cov7" title="2102">if n.Contains(ip) </span>{
+        <span class="cov5" title="140">for _, n := range allowList </span>{
+                <span class="cov7" title="2086">if n.Contains(ip) </span>{
                         <span class="cov4" title="34">return true
 </span>                }
         }
-        <span class="cov4" title="107">return false</span>
+        <span class="cov4" title="106">return false</span>
 }
 
 func connectPortAllowed(port string, allowedPorts []string) bool {
-        <span class="cov4" title="39">return len(allowedPorts) == 0 || slices.ContainsFunc(allowedPorts, func(p string) bool </span>{
-                <span class="cov5" title="209">return p == ConnectPortWildcard || strings.TrimLeft(p, "0") == strings.TrimLeft(port, "0")
+        <span class="cov4" title="41">return len(allowedPorts) == 0 || slices.ContainsFunc(allowedPorts, func(p string) bool </span>{
+                <span class="cov5" title="308">return p == ConnectPortWildcard || strings.TrimLeft(p, "0") == strings.TrimLeft(port, "0")
 </span>        })
 }
 
 // connectTargetPort returns false unless target is host:port with port 1-65535 (RFC 9110 §9.3.6).
 func connectTargetPort(target string) (port string, ok bool) {
-        <span class="cov6" title="368">host, port, err := net.SplitHostPort(target)
+        <span class="cov6" title="367">host, port, err := net.SplitHostPort(target)
         if err != nil || host == "" || !isValidHost(target) </span>{
-                <span class="cov5" title="297">return "", false
+                <span class="cov5" title="291">return "", false
 </span>        }
-        <span class="cov4" title="71">n, err := strconv.ParseUint(port, 10, 16)
+        <span class="cov4" title="76">n, err := strconv.ParseUint(port, 10, 16)
         return port, err == nil &amp;&amp; n &gt; 0</span>
 }
 </pre>
@@ -1267,7 +1270,7 @@ func (t *tunnel) replyTLS12() {
         <span class="cov0" title="0">tc := t.halves[1].src.(*upstreamTLSConn)
         t.closed[1] = true
         t.tlsReply = make(chan struct{})
-        _ = tc.transport.SetWriteDeadline(time.Now())
+        _ = tc.transport.Conn.SetWriteDeadline(time.Now())
         tc.transport.clock.Store(nil)
         ctx, cancel := context.WithDeadline(t.force, t.cutAt.Add(lingerTimeout))
         go func() </span>{
@@ -1321,7 +1324,7 @@ func (t *tunnel) cut(reason string) {
                 if reason == abortReason(1-i) </span>{
                         <span class="cov0" title="0">until = until.Add(lingerTimeout)
 </span>                }
-                <span class="cov0" title="0">_ = transportOf(t.halves[i].src).SetWriteDeadline(until)</span>
+                <span class="cov0" title="0">cutWrites(t.halves[i].src, until)</span>
         }
 }
 
@@ -1341,10 +1344,17 @@ func (t *tunnel) drain() {
 
 func (h *tunnelHalf) copy(clock *tunnelClock) error {
         <span class="cov0" title="0">if h.agreement != nil </span>{
+                <span class="cov0" title="0">client, _ := h.dst.(*tunnelConn)
+                if client != nil </span>{
+                        <span class="cov0" title="0">client.answering = true
+</span>                }
                 <span class="cov0" title="0">clock.watchWrite()
                 err := h.agreement(h.dst)
                 clock.writeDone()
-                h.agreement = nil
+                if client != nil </span>{
+                        <span class="cov0" title="0">client.answering = false
+</span>                }
+                <span class="cov0" title="0">h.agreement = nil
                 if err != nil </span>{
                         <span class="cov0" title="0">h.destinationFailed = true
                         return err
@@ -1433,10 +1443,10 @@ func setupDialer(ctx context.Context, d *net.Dialer) *net.Dialer {
 }
 
 func extractHost(addr string) string {
-        <span class="cov10" title="575">if h, _, err := net.SplitHostPort(addr); err == nil </span>{
+        <span class="cov10" title="573">if h, _, err := net.SplitHostPort(addr); err == nil </span>{
                 <span class="cov5" title="19">return h
 </span>        }
-        <span class="cov9" title="556">return addr</span>
+        <span class="cov9" title="554">return addr</span>
 }
 
 // UpstreamTLSConfig holds optional TLS settings for the upstream proxy connection.
@@ -1567,24 +1577,24 @@ import (
 )
 
 func stripIPv6Brackets(host string) string {
-        <span class="cov10" title="2703">if strings.HasPrefix(host, "[") &amp;&amp; strings.HasSuffix(host, "]") </span>{
+        <span class="cov10" title="2714">if strings.HasPrefix(host, "[") &amp;&amp; strings.HasSuffix(host, "]") </span>{
                 <span class="cov5" title="49">return host[1 : len(host)-1]
 </span>        }
-        <span class="cov9" title="2654">return host</span>
+        <span class="cov9" title="2665">return host</span>
 }
 
 func sameHost(a, b, defaultPort string) bool {
-        <span class="cov8" title="930">canon := func(h string) string </span>{
-                <span class="cov9" title="1860">h = strings.ToLower(strings.TrimSpace(h))
+        <span class="cov8" title="933">canon := func(h string) string </span>{
+                <span class="cov9" title="1866">h = strings.ToLower(strings.TrimSpace(h))
                 host, port, err := net.SplitHostPort(h)
                 if err != nil </span>{
-                        <span class="cov9" title="1740">host = h
+                        <span class="cov9" title="1746">host = h
                         port = defaultPort
                         host = stripIPv6Brackets(host)
 </span>                }
-                <span class="cov9" title="1860">return net.JoinHostPort(host, port)</span>
+                <span class="cov9" title="1866">return net.JoinHostPort(host, port)</span>
         }
-        <span class="cov8" title="930">return canon(a) == canon(b)</span>
+        <span class="cov8" title="933">return canon(a) == canon(b)</span>
 }
 
 func dialDirect(host string, timeout time.Duration) (net.Conn, string, error) {
@@ -1639,6 +1649,7 @@ func (s *ClientSession) forwardDirect(req *http.Request) (*http.Request, bool) {
 </span>
         <span class="cov0" title="0">boundHost := req.Host
         targetConn := newResponseConn(conn, s.cfg.ResponseTimeout)
+        targetConn.patient = s.cfg.patient
 </span>
         <span class="cov0" title="0">for iter := 0; ; iter++ </span>{
                 <span class="cov0" title="0">if iter &gt; 0 </span>{
@@ -2104,12 +2115,12 @@ func newByteSet(chars string) (s byteSet) {
 }
 
 func (s *byteSet) containsAll(p []byte) bool {
-        <span class="cov8" title="9583">for _, c := range p </span>{
-                <span class="cov10" title="114162">if !s[c] </span>{
-                        <span class="cov3" title="48">return false
+        <span class="cov8" title="9724">for _, c := range p </span>{
+                <span class="cov10" title="101700">if !s[c] </span>{
+                        <span class="cov3" title="43">return false
 </span>                }
         }
-        <span class="cov8" title="9535">return true</span>
+        <span class="cov8" title="9681">return true</span>
 }
 
 var (
@@ -2132,64 +2143,64 @@ var (
 )
 
 func headEnd(p []byte) int {
-        <span class="cov6" title="1059">if i := bytes.Index(p, []byte(crlf+crlf)); i &gt;= 0 </span>{
-                <span class="cov6" title="1005">return i + len(crlf+crlf)
+        <span class="cov6" title="1020">if i := bytes.Index(p, []byte(crlf+crlf)); i &gt;= 0 </span>{
+                <span class="cov6" title="969">return i + len(crlf+crlf)
 </span>        }
-        <span class="cov4" title="54">return 0</span>
+        <span class="cov4" title="51">return 0</span>
 }
 
 func nextLine(p []byte) (line, rest []byte, ok bool) {
-        <span class="cov7" title="5779">i := bytes.IndexByte(p, '\n')
+        <span class="cov7" title="5817">i := bytes.IndexByte(p, '\n')
         if i &lt; 1 || p[i-1] != '\r' </span>{
-                <span class="cov4" title="66">return nil, nil, false
+                <span class="cov4" title="64">return nil, nil, false
 </span>        }
-        <span class="cov7" title="5713">return p[:i-1], p[i+1:], true</span>
+        <span class="cov7" title="5753">return p[:i-1], p[i+1:], true</span>
 }
 
 func cutField(line []byte) (name, value []byte, ok bool) {
-        <span class="cov7" title="4559">i := bytes.IndexByte(line, ':')
+        <span class="cov7" title="4630">i := bytes.IndexByte(line, ':')
         if i &lt; 1 || !tokenBytes.containsAll(line[:i]) || !valueBytes.containsAll(line[i+1:]) </span>{
-                <span class="cov4" title="99">return nil, nil, false
+                <span class="cov4" title="83">return nil, nil, false
 </span>        }
-        <span class="cov7" title="4460">return line[:i], bytes.Trim(line[i+1:], " \t"), true</span>
+        <span class="cov7" title="4547">return line[:i], bytes.Trim(line[i+1:], " \t"), true</span>
 }
 
 func appendField(dst, name, value []byte) []byte {
-        <span class="cov7" title="4325">dst = append(dst, name...)
+        <span class="cov7" title="4414">dst = append(dst, name...)
         dst = append(dst, ": "...)
         dst = append(dst, value...)
         return append(dst, crlf...)
 </span>}
 
 func appendVia(dst []byte, pseudonym string) []byte {
-        <span class="cov3" title="25">dst = append(dst, "Via: 1.1 "...)
+        <span class="cov3" title="27">dst = append(dst, "Via: 1.1 "...)
         dst = append(dst, pseudonym...)
         return append(dst, crlf...)
 </span>}
 
 func parseLength(value []byte) (int64, bool) {
-        <span class="cov5" title="297">if len(value) == 0 || len(value) &gt; 18 </span>{
+        <span class="cov5" title="287">if len(value) == 0 || len(value) &gt; 18 </span>{
                 <span class="cov1" title="1">return 0, false
 </span>        }
-        <span class="cov5" title="296">var n int64
+        <span class="cov5" title="286">var n int64
         for _, c := range value </span>{
-                <span class="cov6" title="834">if c &lt; '0' || c &gt; '9' </span>{
+                <span class="cov6" title="804">if c &lt; '0' || c &gt; '9' </span>{
                         <span class="cov2" title="9">return 0, false
 </span>                }
-                <span class="cov6" title="825">n = n*10 + int64(c-'0')</span>
+                <span class="cov6" title="795">n = n*10 + int64(c-'0')</span>
         }
-        <span class="cov5" title="287">return n, true</span>
+        <span class="cov5" title="277">return n, true</span>
 }
 
 func appendFastRequest(dst, head []byte, pseudonym string) (out, host []byte, bodyLen int64, ok bool) {
-        <span class="cov5" title="353">if len(head) &gt; maxRequestHead </span>{
+        <span class="cov5" title="340">if len(head) &gt; maxRequestHead </span>{
                 <span class="cov0" title="0">return dst, nil, 0, false
 </span>        }
-        <span class="cov5" title="353">line, rest, ok := nextLine(head)
+        <span class="cov5" title="340">line, rest, ok := nextLine(head)
         if !ok </span>{
-                <span class="cov3" title="20">return dst, nil, 0, false
+                <span class="cov3" title="19">return dst, nil, 0, false
 </span>        }
-        <span class="cov5" title="333">method, target, _ := bytes.Cut(line, []byte(" "))
+        <span class="cov5" title="321">method, target, _ := bytes.Cut(line, []byte(" "))
         target, isHTTP11 := bytes.CutSuffix(target, []byte(" HTTP/1.1"))
         mayHaveBody, isConnect := false, false
         switch string(method) </span>{
@@ -2199,7 +2210,7 @@ func appendFastRequest(dst, head []byte, pseudonym string) (out, host []byte, bo
         case http.MethodConnect:
                 <span class="cov3" title="14">isConnect = true</span>
         default:
-                <span class="cov5" title="280">return dst, nil, 0, false</span>
+                <span class="cov5" title="268">return dst, nil, 0, false</span>
         }
         <span class="cov4" title="53">authority := target
         if !isConnect </span>{
@@ -2230,7 +2241,7 @@ func appendFastRequest(dst, head []byte, pseudonym string) (out, host []byte, bo
                         <span class="cov0" title="0">return dst, nil, 0, false
 </span>                }
                 <span class="cov4" title="83">if len(line) == 0 </span>{
-                        <span class="cov2" title="13">break</span>
+                        <span class="cov3" title="13">break</span>
                 }
                 <span class="cov4" title="70">name, value, ok := cutField(line)
                 if !ok </span>{
@@ -2273,7 +2284,7 @@ func appendFastRequest(dst, head []byte, pseudonym string) (out, host []byte, bo
                 }
                 <span class="cov3" title="15">out = appendField(out, name, value)</span>
         }
-        <span class="cov2" title="13">if hosts != 1 || mayHaveBody &amp;&amp; lengths != 1 </span>{
+        <span class="cov3" title="13">if hosts != 1 || mayHaveBody &amp;&amp; lengths != 1 </span>{
                 <span class="cov1" title="3">return dst, nil, 0, false
 </span>        }
         <span class="cov2" title="10">return append(appendVia(out, pseudonym), crlf...), authority, bodyLen, true</span>
@@ -2293,36 +2304,36 @@ func isPlainAuthority(p []byte) bool {
 }
 
 func appendFastResponse(dst, head []byte, pseudonym string) (out []byte, bodyLen int64, ok bool) {
-        <span class="cov5" title="353">line, rest, ok := nextLine(head)
+        <span class="cov5" title="340">line, rest, ok := nextLine(head)
         const version = "HTTP/1.1 "
         if !ok || len(line) &lt; len(version)+4 || string(line[:len(version)]) != version || line[len(version)+3] != ' ' ||
                 !valueBytes.containsAll(line) </span>{
-                <span class="cov4" title="89">return dst, 0, false
+                <span class="cov4" title="86">return dst, 0, false
 </span>        }
-        <span class="cov5" title="264">status, ok := parseLength(line[len(version) : len(version)+3])
+        <span class="cov5" title="254">status, ok := parseLength(line[len(version) : len(version)+3])
         switch </span>{
         case !ok, status &lt; 200, status &gt; 599, status == http.StatusNoContent, status == http.StatusNotModified,
                 status == http.StatusProxyAuthRequired:
-                <span class="cov2" title="13">return dst, 0, false</span>
+                <span class="cov3" title="13">return dst, 0, false</span>
         }
-        <span class="cov5" title="251">out = append(dst, line...)
+        <span class="cov5" title="241">out = append(dst, line...)
         out = append(out, crlf...)
         lengths, hasDate := 0, false
         for </span>{
-                <span class="cov7" title="4637">if line, rest, ok = nextLine(rest); !ok </span>{
-                        <span class="cov2" title="6">return dst, 0, false
+                <span class="cov7" title="4714">if line, rest, ok = nextLine(rest); !ok </span>{
+                        <span class="cov2" title="7">return dst, 0, false
 </span>                }
-                <span class="cov7" title="4631">if len(line) == 0 </span>{
-                        <span class="cov4" title="142">break</span>
+                <span class="cov7" title="4707">if len(line) == 0 </span>{
+                        <span class="cov4" title="147">break</span>
                 }
-                <span class="cov7" title="4489">name, value, ok := cutField(line)
+                <span class="cov7" title="4560">name, value, ok := cutField(line)
                 if !ok </span>{
-                        <span class="cov4" title="95">return dst, 0, false
+                        <span class="cov4" title="79">return dst, 0, false
 </span>                }
-                <span class="cov7" title="4394">switch len(name) </span>{
+                <span class="cov7" title="4481">switch len(name) </span>{
                 case len("TE"), len("Via"), len("Date"), len("Pragma"), len("Trailer"), len("Connection"), len("Content-Length"),
                         len("Proxy-Connection"), len("Transfer-Encoding"), len("Proxy-Authenticate"), len("Proxy-Authentication-Info"):
-                        <span class="cov7" title="3428">switch </span>{
+                        <span class="cov7" title="3680">switch </span>{
                         case equalFold(name, "Via") &amp;&amp; len(value) == 0:
                                 <span class="cov1" title="1">continue</span>
                         case equalFold(name, "Date"):
@@ -2331,7 +2342,7 @@ func appendFastResponse(dst, head []byte, pseudonym string) (out []byte, bodyLen
                                 <span class="cov3" title="15">if bodyLen, ok = parseLength(value); !ok </span>{
                                         <span class="cov1" title="2">return dst, 0, false
 </span>                                }
-                                <span class="cov2" title="13">lengths++</span>
+                                <span class="cov3" title="13">lengths++</span>
                         case equalFold(name, "Connection"):
                                 <span class="cov2" title="4">if !equalFold(value, "keep-alive") </span>{
                                         <span class="cov1" title="3">return dst, 0, false
@@ -2339,16 +2350,16 @@ func appendFastResponse(dst, head []byte, pseudonym string) (out []byte, bodyLen
                                 <span class="cov1" title="1">continue</span>
                         case equalFold(name, "Keep-Alive"), equalFold(name, "TE"), equalFold(name, "Upgrade"),
                                 equalFold(name, "Proxy-Connection"), equalFold(name, "Proxy-Authenticate"), equalFold(name, "Proxy-Authentication-Info"):
-                                <span class="cov4" title="74">continue</span>
+                                <span class="cov4" title="72">continue</span>
                         case equalFold(name, "Trailer"), equalFold(name, "Transfer-Encoding"),
                                 equalFold(name, "Pragma"): // net/http derives Cache-Control from it
                                 <span class="cov1" title="3">return dst, 0, false</span>
                         }
                 }
-                <span class="cov7" title="4310">out = appendField(out, name, value)</span>
+                <span class="cov7" title="4399">out = appendField(out, name, value)</span>
         }
-        <span class="cov4" title="142">if lengths != 1 </span>{
-                <span class="cov4" title="137">return dst, 0, false
+        <span class="cov4" title="147">if lengths != 1 </span>{
+                <span class="cov4" title="142">return dst, 0, false
 </span>        }
         <span class="cov2" title="5">out = appendVia(out, pseudonym)
         if !hasDate </span>{
@@ -2358,34 +2369,34 @@ func appendFastResponse(dst, head []byte, pseudonym string) (out []byte, bodyLen
 }
 
 func appendDate(dst []byte) []byte {
-        <span class="cov2" title="13">dst = append(dst, "Date: "...)
+        <span class="cov3" title="15">dst = append(dst, "Date: "...)
         dst = time.Now().UTC().AppendFormat(dst, http.TimeFormat)
         return append(dst, crlf...)
 </span>}
 
 func appendFastConnectReply(dst, head []byte, pseudonym string) (out []byte, ok bool) {
-        <span class="cov5" title="353">line, rest, ok := nextLine(head)
+        <span class="cov5" title="340">line, rest, ok := nextLine(head)
         if !ok || !bytes.HasPrefix(line, []byte("HTTP/1.1 200 ")) || !valueBytes.containsAll(line) </span>{
                 <span class="cov4" title="113">return dst, false
 </span>        }
-        <span class="cov5" title="240">if !bytes.Equal(rest, []byte(crlf)) </span>{
-                <span class="cov5" title="230">return dst, false
+        <span class="cov5" title="227">if !bytes.Equal(rest, []byte(crlf)) </span>{
+                <span class="cov5" title="215">return dst, false
 </span>        }
-        <span class="cov2" title="10">out = appendDate(append(dst, "HTTP/1.1 200 OK"+crlf...))
+        <span class="cov2" title="12">out = appendDate(append(dst, "HTTP/1.1 200 OK"+crlf...))
         return append(appendVia(out, pseudonym), crlf...), true</span>
 }
 
 // equalFold reports whether p is s in any case; both hold ASCII only.
 func equalFold(p []byte, s string) bool {
-        <span class="cov9" title="68526">if len(p) != len(s) </span>{
-                <span class="cov9" title="63602">return false
+        <span class="cov9" title="72657">if len(p) != len(s) </span>{
+                <span class="cov9" title="67129">return false
 </span>        }
-        <span class="cov7" title="4924">for i, c := range p </span>{
-                <span class="cov8" title="20948">if c != s[i] &amp;&amp; (c|0x20 != s[i]|0x20 || c|0x20 &lt; 'a' || c|0x20 &gt; 'z') </span>{
-                        <span class="cov7" title="3975">return false
+        <span class="cov7" title="5528">for i, c := range p </span>{
+                <span class="cov8" title="21919">if c != s[i] &amp;&amp; (c|0x20 != s[i]|0x20 || c|0x20 &lt; 'a' || c|0x20 &gt; 'z') </span>{
+                        <span class="cov7" title="4588">return false
 </span>                }
         }
-        <span class="cov6" title="949">return true</span>
+        <span class="cov6" title="940">return true</span>
 }
 </pre>
 		
@@ -2495,13 +2506,15 @@ func (s *ClientSession) relayFast(fr fastRequest) bool {
                 defer relayBufferPool.Put(reply)
                 if rewritten, bodyLen, ok := appendFastResponse((*reply)[:0], head, s.cfg.Pseudonym); ok </span>{
                         <span class="cov0" title="0">_, _ = r.Discard(len(head))
-                        return s.sendFastResponse(rewritten, bodyLen)
+                        return s.sendFastResponse(rewritten, bodyLen, fr.bodyLen == 0)
 </span>                }
         }
         <span class="cov0" title="0">req := parseSentHead((*fr.out)[:headLen])
         req.Body = http.NoBody
         if up != nil </span>{
                 <span class="cov0" title="0">req.Body = body
+</span>        } else <span class="cov0" title="0">if fr.bodyLen &gt; 0 </span>{
+                <span class="cov0" title="0">req.Body = &amp;uploadBody{done: true}
 </span>        }
         <span class="cov0" title="0">return s.relayReply(req, up)</span>
 }
@@ -2532,14 +2545,14 @@ func (s *ClientSession) sendFastRequest(fr fastRequest) (int64, error) {
 </span>}
 
 func (s *ClientSession) sendFastBody(rest int64) (int64, error) {
-        <span class="cov0" title="0">rest, err := spliceBody(s.proxyConn.Conn, s.conn, rest, 0)
+        <span class="cov0" title="0">rest, err := spliceBody(s.proxyConn.Conn, s.conn, rest, 0, nil)
         if err != nil </span>{
                 <span class="cov0" title="0">return rest, err
 </span>        }
         <span class="cov0" title="0">return copyExactly(s.proxyConn.Conn, s.reqReader, rest)</span>
 }
 
-func (s *ClientSession) sendFastResponse(out []byte, bodyLen int64) bool {
+func (s *ClientSession) sendFastResponse(out []byte, bodyLen int64, bodiless bool) bool {
         <span class="cov0" title="0">closing := s.ctx.Err() != nil
         if closing </span>{
                 <span class="cov0" title="0">out = append(out, headerConnection+": "+connectionClose+crlf...)
@@ -2550,11 +2563,16 @@ func (s *ClientSession) sendFastResponse(out []byte, bodyLen int64) bool {
         _, _ = s.proxyConn.reader.Discard(len(part))
         _, err := s.conn.Write(out)
         rest := bodyLen - int64(len(part))
-        if err == nil </span>{
-                <span class="cov0" title="0">rest, err = spliceBody(s.conn, s.proxyConn.Conn, rest, s.cfg.ResponseTimeout)
+        var room *sendRoom
+        if bodiless </span>{
+                <span class="cov0" title="0">room = newSendRoom(s.conn, rest, s.proxyConn)
+                defer room.limit(false)
 </span>        }
         <span class="cov0" title="0">if err == nil </span>{
-                <span class="cov0" title="0">_, err = copyExactly(s.conn, s.proxyConn.reader, rest)
+                <span class="cov0" title="0">rest, err = spliceBody(s.conn, s.proxyConn.Conn, rest, s.cfg.ResponseTimeout, room)
+</span>        }
+        <span class="cov0" title="0">if err == nil </span>{
+                <span class="cov0" title="0">_, err = copyExactly(boundWrites(s.conn, room), s.proxyConn.reader, rest)
 </span>        }
         <span class="cov0" title="0">if err != nil </span>{
                 <span class="cov0" title="0">logForwardError(err, s.proxyConn.RemoteAddr(), s.conn.RemoteAddr())
@@ -2950,7 +2968,8 @@ func (s *ClientSession) relayViaUpstream(req *http.Request, iter int) bool {
                 if conn == nil </span>{
                         <span class="cov0" title="0">return false
 </span>                }
-                <span class="cov0" title="0">s.proxyConn = newResponseConn(conn, s.cfg.ResponseTimeout)</span>
+                <span class="cov0" title="0">s.proxyConn = newResponseConn(conn, s.cfg.ResponseTimeout)
+                s.proxyConn.patient = s.cfg.patient</span>
         }
         <span class="cov0" title="0">injectVia(req.Header, req.Proto, s.cfg.Pseudonym)
 </span>
@@ -3079,7 +3098,7 @@ type headReader struct {
 }
 
 func newHeadReader(conn io.Reader) *headReader {
-        <span class="cov6" title="1025">r := &amp;headReader{src: pushbackReader{conn: conn}}
+        <span class="cov6" title="1072">r := &amp;headReader{src: pushbackReader{conn: conn}}
         r.Reader = bufio.NewReader(&amp;r.src)
         return r
 </span>}
@@ -3087,21 +3106,21 @@ func newHeadReader(conn io.Reader) *headReader {
 var errOldTransferEncoding = errors.New("Transfer-Encoding in an HTTP/1.0 response")
 
 func (r *headReader) readResponse(req *http.Request) (*http.Response, error) {
-        <span class="cov7" title="3742">removed, err := r.prepareResponse(req.Method == http.MethodConnect)
+        <span class="cov7" title="3599">removed, err := r.prepareResponse(req.Method == http.MethodConnect)
         if err != nil </span>{
                 // net/http would parse the part that arrived and hide the error.
-                <span class="cov5" title="393">return nil, err
+                <span class="cov5" title="408">return nil, err
 </span>        }
-        <span class="cov7" title="3349">resp, err := http.ReadResponse(r.Reader, req)
+        <span class="cov7" title="3191">resp, err := http.ReadResponse(r.Reader, req)
         if err != nil </span>{
-                <span class="cov3" title="17">return nil, err
+                <span class="cov3" title="30">return nil, err
 </span>        }
         // net/http ignores Transfer-Encoding in HTTP/1.0 and would frame the body
         // without it.
-        <span class="cov7" title="3332">if len(removed.transferEncoding) &gt; 0 &amp;&amp; !resp.ProtoAtLeast(1, 1) </span>{
-                <span class="cov0" title="0">return nil, errOldTransferEncoding
+        <span class="cov7" title="3161">if len(removed.transferEncoding) &gt; 0 &amp;&amp; !resp.ProtoAtLeast(1, 1) </span>{
+                <span class="cov1" title="3">return nil, errOldTransferEncoding
 </span>        }
-        <span class="cov7" title="3332">removed.restore(resp.Header, resp.TransferEncoding)
+        <span class="cov7" title="3158">removed.restore(resp.Header, resp.TransferEncoding)
         return resp, nil</span>
 }
 
@@ -3131,7 +3150,7 @@ func requestErrorStatus(err error) int {
 }
 
 func (r *headReader) readRequest() (*http.Request, error) {
-        <span class="cov4" title="107">removed, headErr := r.prepareRequest()
+        <span class="cov4" title="106">removed, headErr := r.prepareRequest()
         r.method = removed.method
         if headErr != nil </span>{
                 <span class="cov1" title="1">err := headErr
@@ -3146,36 +3165,36 @@ func (r *headReader) readRequest() (*http.Request, error) {
         }
         // HTTP-3: reject the conflict from the raw head, before net/http removes
         // Content-Length or frames the body as chunked.
-        <span class="cov4" title="106">if len(removed.contentLength) &gt; 0 &amp;&amp; len(removed.transferEncoding) &gt; 0 </span>{
+        <span class="cov4" title="105">if len(removed.contentLength) &gt; 0 &amp;&amp; len(removed.transferEncoding) &gt; 0 </span>{
                 <span class="cov0" title="0">return nil, fmt.Errorf("%w: %w", errMalformedRequest, errConflictingRequestFraming)
 </span>        }
-        <span class="cov4" title="106">if removed.method == http.MethodConnect &amp;&amp; (len(removed.contentLength) &gt; 1 || len(removed.transferEncoding) != 0) </span>{
+        <span class="cov4" title="105">if removed.method == http.MethodConnect &amp;&amp; (len(removed.contentLength) &gt; 1 || len(removed.transferEncoding) != 0) </span>{
                 <span class="cov0" title="0">return nil, fmt.Errorf("%w: invalid CONNECT framing", errMalformedRequest)
 </span>        }
-        <span class="cov4" title="106">if hasControlByte(removed.target) </span>{
+        <span class="cov4" title="105">if hasControlByte(removed.target) </span>{
                 <span class="cov2" title="6">return nil, fmt.Errorf("%w: %w", errMalformedRequest, errRequestTarget)
 </span>        }
-        <span class="cov4" title="100">req, err := http.ReadRequest(r.Reader)
+        <span class="cov4" title="99">req, err := http.ReadRequest(r.Reader)
         if err == nil </span>{
-                <span class="cov4" title="100">req.RequestURI = removed.target
+                <span class="cov4" title="99">req.RequestURI = removed.target
 </span>        }
         // net/http accepts opaque URLs and URLs without an authority.
         // Reject them before logging, local TRACE or routing (RFC 9112 §3.2).
-        <span class="cov4" title="100">if err == nil &amp;&amp; !validRequestTarget(req) </span>{
+        <span class="cov4" title="99">if err == nil &amp;&amp; !validRequestTarget(req) </span>{
                 <span class="cov0" title="0">return nil, errMalformedRequest
 </span>        }
         // net/http silently drops transfer codings on HTTP/1.0 requests.
         // Reject the original field before forwarding (RFC 9112 §6.1).
-        <span class="cov4" title="100">if err == nil &amp;&amp; !req.ProtoAtLeast(1, 1) &amp;&amp; len(removed.transferEncoding) != 0 </span>{
+        <span class="cov4" title="99">if err == nil &amp;&amp; !req.ProtoAtLeast(1, 1) &amp;&amp; len(removed.transferEncoding) != 0 </span>{
                 <span class="cov0" title="0">return nil, fmt.Errorf("%w: Transfer-Encoding in HTTP/1.0 request", errMalformedRequest)
 </span>        }
-        <span class="cov4" title="100">if err == nil </span>{
-                <span class="cov4" title="100">err = checkHost(req, removed.host)
+        <span class="cov4" title="99">if err == nil </span>{
+                <span class="cov4" title="99">err = checkHost(req, removed.host)
 </span>        }
-        <span class="cov4" title="100">if err != nil </span>{
+        <span class="cov4" title="99">if err != nil </span>{
                 <span class="cov0" title="0">return nil, fmt.Errorf("%w: %w", errMalformedRequest, err)
 </span>        }
-        <span class="cov4" title="100">removed.restore(req.Header, req.TransferEncoding)
+        <span class="cov4" title="99">removed.restore(req.Header, req.TransferEncoding)
         return req, nil</span>
 }
 
@@ -3187,42 +3206,42 @@ type removedFields struct {
 }
 
 func (f removedFields) restore(header http.Header, transferEncoding []string) {
-        <span class="cov7" title="3432">if len(f.connection) &gt; 0 </span>{
-                <span class="cov3" title="23">header[headerConnection] = f.connection
+        <span class="cov7" title="3257">if len(f.connection) &gt; 0 </span>{
+                <span class="cov4" title="41">header[headerConnection] = f.connection
 </span>        }
-        <span class="cov7" title="3432">if len(transferEncoding) &gt; 0 &amp;&amp; len(f.contentLength) &gt; 0 </span>{
+        <span class="cov7" title="3257">if len(transferEncoding) &gt; 0 &amp;&amp; len(f.contentLength) &gt; 0 </span>{
                 <span class="cov1" title="1">header[headerContentLength] = f.contentLength
 </span>        }
 }
 
 func collectRemovedFields(head []byte) (f removedFields) {
-        <span class="cov7" title="3726">for line := range bytes.SplitSeq(head, []byte("\n")) </span>{
-                <span class="cov9" title="34928">name, value, ok := bytes.Cut(line, []byte(":"))
+        <span class="cov7" title="3581">for line := range bytes.SplitSeq(head, []byte("\n")) </span>{
+                <span class="cov9" title="35395">name, value, ok := bytes.Cut(line, []byte(":"))
                 switch </span>{
-                case !ok:<span class="cov8" title="10567"></span>
+                case !ok:<span class="cov8" title="10101"></span>
                 case strings.EqualFold(string(name), headerConnection):
-                        <span class="cov4" title="55">f.connection = append(f.connection, string(bytes.TrimSpace(value)))</span>
+                        <span class="cov4" title="121">f.connection = append(f.connection, string(bytes.TrimSpace(value)))</span>
                 case strings.EqualFold(string(name), headerContentLength):
-                        <span class="cov6" title="1125">f.contentLength = append(f.contentLength, string(bytes.TrimSpace(value)))</span>
+                        <span class="cov6" title="1132">f.contentLength = append(f.contentLength, string(bytes.TrimSpace(value)))</span>
                 case strings.EqualFold(string(name), "Transfer-Encoding"):
-                        <span class="cov6" title="775">f.transferEncoding = append(f.transferEncoding, string(bytes.TrimSpace(value)))</span>
+                        <span class="cov6" title="767">f.transferEncoding = append(f.transferEncoding, string(bytes.TrimSpace(value)))</span>
                 case strings.EqualFold(string(name), "Host"):
                         <span class="cov4" title="107">f.host = append(f.host, string(bytes.TrimSpace(value)))</span>
                 }
         }
-        <span class="cov7" title="3726">return f</span>
+        <span class="cov7" title="3581">return f</span>
 }
 
 func (r *headReader) prepareRequest() (removed removedFields, err error) {
-        <span class="cov4" title="107">r.requestHeadLen = 0
+        <span class="cov4" title="106">r.requestHeadLen = 0
         r.requestLineDone = false
         r.sawRequestHeadOctet = false
         r.traceHead = nil
 </span>
-        <span class="cov4" title="107">var head []byte
+        <span class="cov4" title="106">var head []byte
         skippedEmpty := false
         for n := 0; ; n++ </span>{
-                <span class="cov5" title="380">lineStart := len(head)
+                <span class="cov5" title="377">lineStart := len(head)
                 var line []byte
                 head, line, err = r.appendRequestLine(head)
                 if err != nil </span>{
@@ -3234,7 +3253,7 @@ func (r *headReader) prepareRequest() (removed removedFields, err error) {
                 }
                 // RFC 9112 §2.2: ignore one empty CRLF before the request line. It is
                 // excluded from the head budget and from the TRACE echo.
-                <span class="cov5" title="379">if n == 0 &amp;&amp; !skippedEmpty &amp;&amp; len(line) == 2 &amp;&amp; line[0] == '\r' &amp;&amp; line[1] == '\n' </span>{
+                <span class="cov5" title="376">if n == 0 &amp;&amp; !skippedEmpty &amp;&amp; len(line) == 2 &amp;&amp; line[0] == '\r' &amp;&amp; line[1] == '\n' </span>{
                         <span class="cov0" title="0">head = head[:lineStart]
                         r.requestHeadLen = 0
                         r.sawRequestHeadOctet = false
@@ -3242,21 +3261,21 @@ func (r *headReader) prepareRequest() (removed removedFields, err error) {
                         n--
                         continue</span>
                 }
-                <span class="cov5" title="379">if n == 0 </span>{
-                        <span class="cov4" title="106">if !isStartLine(line, false) </span>{
+                <span class="cov5" title="376">if n == 0 </span>{
+                        <span class="cov4" title="105">if !isStartLine(line, false) </span>{
                                 <span class="cov0" title="0">return removed, fmt.Errorf("%w: malformed request line", errMalformedRequest)
 </span>                        }
-                        <span class="cov4" title="106">method, rest, _ := bytes.Cut(line, []byte(" "))
+                        <span class="cov4" title="105">method, rest, _ := bytes.Cut(line, []byte(" "))
                         target, _, _ := bytes.Cut(rest, []byte(" "))
                         removed.method, removed.target = string(method), string(target)
                         r.requestLineDone = true
                         if removed.method == http.MethodTrace </span>{
                                 <span class="cov0" title="0">r.traceHead = append(r.traceHead, line...)
 </span>                        }
-                        <span class="cov4" title="106">head = hideTargetPath(head, removed.method, removed.target)
+                        <span class="cov4" title="105">head = hideTargetPath(head, removed.method, removed.target)
                         continue</span>
                 }
-                <span class="cov5" title="273">rawLine := head[lineStart:]
+                <span class="cov5" title="271">rawLine := head[lineStart:]
                 if isFolded(rawLine) &amp;&amp; n &gt; 1 </span>{
                         <span class="cov0" title="0">if r.traceHead != nil </span>{
                                 <span class="cov0" title="0">r.traceHead = append(r.traceHead, rawLine...)
@@ -3264,56 +3283,56 @@ func (r *headReader) prepareRequest() (removed removedFields, err error) {
                         <span class="cov0" title="0">head = foldContinuation(head, lineStart)
                         continue</span>
                 }
-                <span class="cov5" title="273">if isFolded(rawLine) </span>{
+                <span class="cov5" title="271">if isFolded(rawLine) </span>{
                         <span class="cov0" title="0">return removed, fmt.Errorf("%w: folded first request field line", errMalformedRequest)
 </span>                }
-                <span class="cov5" title="273">if len(trimEOL(rawLine)) == 0 </span>{
-                        <span class="cov4" title="106">if r.traceHead != nil </span>{
+                <span class="cov5" title="271">if len(trimEOL(rawLine)) == 0 </span>{
+                        <span class="cov4" title="105">if r.traceHead != nil </span>{
                                 <span class="cov0" title="0">r.traceHead = append(r.traceHead, rawLine...)
 </span>                        }
-                        <span class="cov4" title="106">break</span>
+                        <span class="cov4" title="105">break</span>
                 }
-                <span class="cov5" title="167">if bytes.IndexByte(rawLine, ':') &lt; 0 </span>{
+                <span class="cov5" title="166">if bytes.IndexByte(rawLine, ':') &lt; 0 </span>{
                         <span class="cov0" title="0">return removed, fmt.Errorf("%w: malformed request field line", errMalformedRequest)
 </span>                }
-                <span class="cov5" title="167">if r.traceHead != nil </span>{
+                <span class="cov5" title="166">if r.traceHead != nil </span>{
                         <span class="cov0" title="0">r.traceHead = append(r.traceHead, rawLine...)
 </span>                }
         }
-        <span class="cov4" title="106">fields := collectRemovedFields(head)
+        <span class="cov4" title="105">fields := collectRemovedFields(head)
         fields.method, fields.target = removed.method, removed.target
         r.unread(head)
         return fields, nil</span>
 }
 
 func (r *headReader) appendRequestLine(head []byte) ([]byte, []byte, error) {
-        <span class="cov5" title="380">start := len(head)
+        <span class="cov5" title="377">start := len(head)
         for </span>{
-                <span class="cov5" title="380">part, err := r.ReadSlice('\n')
+                <span class="cov5" title="377">part, err := r.ReadSlice('\n')
                 if len(part) &gt; 0 </span>{
-                        <span class="cov5" title="380">if r.requestHeadLen+len(part) &gt; maxRequestHead </span>{
+                        <span class="cov5" title="377">if r.requestHeadLen+len(part) &gt; maxRequestHead </span>{
                                 <span class="cov0" title="0">return head, nil, r.requestHeadLimitError()
 </span>                        }
-                        <span class="cov5" title="380">head = append(head, part...)
+                        <span class="cov5" title="377">head = append(head, part...)
                         r.requestHeadLen += len(part)
                         r.sawRequestHeadOctet = true</span>
                 }
-                <span class="cov5" title="380">if err == nil </span>{
-                        <span class="cov5" title="380">break</span>
+                <span class="cov5" title="377">if err == nil </span>{
+                        <span class="cov5" title="377">break</span>
                 }
                 <span class="cov0" title="0">if errors.Is(err, bufio.ErrBufferFull) </span>{
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">return head, head[start:], err</span>
         }
-        <span class="cov5" title="380">line := head[start:]
+        <span class="cov5" title="377">line := head[start:]
         if len(line) &lt; 2 || line[len(line)-2] != '\r' </span>{
                 <span class="cov0" title="0">return head, line, fmt.Errorf("%w: %w", errMalformedRequest, errBareRequestLF)
 </span>        }
-        <span class="cov5" title="380">if bytes.IndexByte(line[:len(line)-2], '\r') &gt;= 0 </span>{
+        <span class="cov5" title="377">if bytes.IndexByte(line[:len(line)-2], '\r') &gt;= 0 </span>{
                 <span class="cov1" title="1">return head, line, fmt.Errorf("%w: %w", errMalformedRequest, errBareRequestCR)
 </span>        }
-        <span class="cov5" title="379">return head, line, nil</span>
+        <span class="cov5" title="376">return head, line, nil</span>
 }
 
 func (r *headReader) requestHeadLimitError() error {
@@ -3336,88 +3355,88 @@ func foldContinuation(head []byte, lineStart int) []byte {
 // (RFC 9112 §5.2), trims whitespace before a colon, accepts bare LF, rejects a
 // bare CR, and puts the result back in front of the unread bytes.
 func (r *headReader) prepareResponse(connect bool) (removed removedFields, err error) {
-        <span class="cov7" title="3742">var tunnel, oldHTTP, skip bool
+        <span class="cov7" title="3599">var tunnel, oldHTTP, skip bool
         var head []byte
         budget := maxResponseHead
         for n := 0; ; n++ </span>{
-                <span class="cov9" title="33909">var line []byte
+                <span class="cov9" title="34369">var line []byte
                 line, err = r.readLine(budget)
                 if errors.Is(err, errResponseHeadTooLarge) </span>{
                         <span class="cov0" title="0">return removed, err
 </span>                }
-                <span class="cov9" title="33909">budget -= len(line)
+                <span class="cov9" title="34369">budget -= len(line)
                 value := trimEOL(line)
                 if err != nil || len(value) == 0 </span>{
-                        <span class="cov7" title="3620">head = append(head, line...)
+                        <span class="cov7" title="3476">head = append(head, line...)
                         break</span>
                 }
-                <span class="cov9" title="30289">if n == 0 </span>{
-                        <span class="cov7" title="3524">if bytes.IndexByte(value, '\r') &gt;= 0 </span>{
-                                <span class="cov2" title="4">return removed, errMalformedResponse
+                <span class="cov9" title="30893">if n == 0 </span>{
+                        <span class="cov7" title="3372">if bytes.IndexByte(value, '\r') &gt;= 0 </span>{
+                                <span class="cov1" title="2">return removed, errMalformedResponse
 </span>                        }
-                        <span class="cov7" title="3520">if !isStartLine(line, true) </span>{
+                        <span class="cov7" title="3370">if !isStartLine(line, true) </span>{
                                 <span class="cov3" title="40">return removed, errors.New("invalid upstream status line")
 </span>                        }
-                        <span class="cov7" title="3480">proto, status, _ := bytes.Cut(value, []byte(" "))
+                        <span class="cov7" title="3330">proto, status, _ := bytes.Cut(value, []byte(" "))
                         tunnel = connect &amp;&amp; bytes.TrimLeft(status, " ")[0] == '2'
                         oldHTTP = string(proto) == "HTTP/1.0"</span>
                 } else {
-                        <span class="cov9" title="26765">if n &gt; 1 &amp;&amp; isFolded(line) </span>{
-                                <span class="cov7" title="2293">if !skip </span>{
-                                        <span class="cov7" title="2293">head = append(trimEOL(head), ' ')
+                        <span class="cov9" title="27521">if n &gt; 1 &amp;&amp; isFolded(line) </span>{
+                                <span class="cov7" title="2208">if !skip </span>{
+                                        <span class="cov7" title="2208">head = append(trimEOL(head), ' ')
                                         line = bytes.TrimLeft(line, " \t")
 </span>                                }
                         } else {
-                                <span class="cov9" title="24472">line = trimFieldName(line)
+                                <span class="cov9" title="25313">line = trimFieldName(line)
                                 name, field, ok := bytes.Cut(trimEOL(line), []byte(":"))
                                 if !ok || !isValidFieldName(string(name)) </span>{
-                                        <span class="cov4" title="67">return removed, errMalformedResponse
+                                        <span class="cov4" title="69">return removed, errMalformedResponse
 </span>                                }
                                 // A successful CONNECT has no HTTP body. Remove framing
                                 // before net/http can reject it or consume tunnel data.
-                                <span class="cov9" title="24405">te := equalFold(name, "Transfer-Encoding")
+                                <span class="cov9" title="25244">te := equalFold(name, "Transfer-Encoding")
                                 if oldHTTP &amp;&amp; te </span>{
                                         <span class="cov1" title="1">return removed, errOldTransferEncoding
 </span>                                }
-                                <span class="cov9" title="24404">skip = tunnel &amp;&amp; (te || equalFold(name, headerContentLength))
+                                <span class="cov9" title="25243">skip = tunnel &amp;&amp; (te || equalFold(name, headerContentLength))
                                 value = field</span>
                         }
-                        <span class="cov9" title="26697">if hasForbiddenFieldValueByte(string(value)) </span>{
-                                <span class="cov2" title="10">return removed, errMalformedResponse
+                        <span class="cov9" title="27451">if hasForbiddenFieldValueByte(string(value)) </span>{
+                                <span class="cov2" title="11">return removed, errMalformedResponse
 </span>                        }
                 }
-                <span class="cov9" title="30167">if !skip </span>{
-                        <span class="cov9" title="30162">head = append(head, line...)
+                <span class="cov9" title="30770">if !skip </span>{
+                        <span class="cov9" title="30764">head = append(head, line...)
 </span>                }
         }
-        <span class="cov7" title="3620">removed = collectRemovedFields(head)
+        <span class="cov7" title="3476">removed = collectRemovedFields(head)
         r.unread(head)
         if errors.Is(err, io.EOF) &amp;&amp; len(head) &gt; 0 </span>{
-                <span class="cov5" title="270">err = io.ErrUnexpectedEOF
+                <span class="cov5" title="284">err = io.ErrUnexpectedEOF
 </span>        }
-        <span class="cov7" title="3620">return removed, err</span>
+        <span class="cov7" title="3476">return removed, err</span>
 }
 
 var errResponseHeadTooLarge = errors.New("response head too large")
 
 func (r *headReader) readLine(budget int) ([]byte, error) {
-        <span class="cov9" title="33909">var line []byte
+        <span class="cov9" title="34369">var line []byte
         for </span>{
-                <span class="cov9" title="34172">if _, err := r.Peek(1); err != nil </span>{
-                        <span class="cov5" title="271">return line, err
+                <span class="cov9" title="34646">if _, err := r.Peek(1); err != nil </span>{
+                        <span class="cov5" title="285">return line, err
 </span>                }
-                <span class="cov9" title="33901">part, _ := r.Peek(r.Reader.Buffered())
+                <span class="cov9" title="34361">part, _ := r.Peek(r.Reader.Buffered())
                 end := bytes.IndexByte(part, '\n')
                 if end &gt;= 0 </span>{
-                        <span class="cov9" title="33638">part = part[:end+1]
+                        <span class="cov9" title="34084">part = part[:end+1]
 </span>                }
-                <span class="cov9" title="33901">if len(line)+len(part) &gt; budget </span>{
+                <span class="cov9" title="34361">if len(line)+len(part) &gt; budget </span>{
                         <span class="cov0" title="0">return nil, errResponseHeadTooLarge
 </span>                }
-                <span class="cov9" title="33901">line = append(line, part...)
+                <span class="cov9" title="34361">line = append(line, part...)
                 _, _ = r.Discard(len(part))
                 if end &gt;= 0 </span>{
-                        <span class="cov9" title="33638">return line, nil
+                        <span class="cov9" title="34084">return line, nil
 </span>                }
         }
 }
@@ -3428,7 +3447,7 @@ func (r *headReader) Buffered() int {
 </span>}
 
 func (r *headReader) unread(p []byte) {
-        <span class="cov7" title="3726">buffered, _ := r.Peek(r.Reader.Buffered())
+        <span class="cov7" title="3581">buffered, _ := r.Peek(r.Reader.Buffered())
         p = append(p, buffered...)
         r.src.pushed = append(p, r.src.pushed...)
         r.Reset(&amp;r.src)
@@ -3519,35 +3538,35 @@ func containsFoldASCII(b []byte, lower string) bool {
 }
 
 func trimFieldName(line []byte) []byte {
-        <span class="cov9" title="24472">name, rest, ok := bytes.Cut(line, []byte(":"))
+        <span class="cov9" title="25313">name, rest, ok := bytes.Cut(line, []byte(":"))
         trimmed := bytes.TrimRight(name, " \t")
         if !ok || len(trimmed) == len(name) </span>{
-                <span class="cov9" title="24439">return line
+                <span class="cov9" title="25281">return line
 </span>        }
-        <span class="cov3" title="33">return slices.Concat(trimmed, []byte(":"), rest)</span>
+        <span class="cov3" title="32">return slices.Concat(trimmed, []byte(":"), rest)</span>
 }
 
 // isStartLine reports whether line has the form of a status line or a request
 // line, as net/http checks it.
 func isStartLine(line []byte, response bool) bool {
-        <span class="cov7" title="3627">first, rest, _ := strings.Cut(string(trimEOL(line)), " ")
+        <span class="cov7" title="3476">first, rest, _ := strings.Cut(string(trimEOL(line)), " ")
         if !response </span>{
-                <span class="cov4" title="107">target, proto, _ := strings.Cut(rest, " ")
+                <span class="cov4" title="106">target, proto, _ := strings.Cut(rest, " ")
                 _, _, ok := http.ParseHTTPVersion(proto)
                 return ok &amp;&amp; first != "" &amp;&amp; target != ""
 </span>        }
-        <span class="cov7" title="3520">code, _, _ := strings.Cut(strings.TrimLeft(rest, " "), " ")
+        <span class="cov7" title="3370">code, _, _ := strings.Cut(strings.TrimLeft(rest, " "), " ")
         n, err := strconv.Atoi(code)
         _, _, ok := http.ParseHTTPVersion(first)
         return ok &amp;&amp; len(code) == 3 &amp;&amp; err == nil &amp;&amp; n &gt;= 0</span>
 }
 
 func isFolded(line []byte) bool {
-        <span class="cov9" title="23880">return len(line) &gt; 0 &amp;&amp; (line[0] == ' ' || line[0] == '\t')
+        <span class="cov9" title="24784">return len(line) &gt; 0 &amp;&amp; (line[0] == ' ' || line[0] == '\t')
 </span>}
 
 func trimEOL(line []byte) []byte {
-        <span class="cov10" title="64575">line = bytes.TrimSuffix(line, []byte("\n"))
+        <span class="cov10" title="65638">line = bytes.TrimSuffix(line, []byte("\n"))
         return bytes.TrimSuffix(line, []byte("\r"))
 </span>}
 
@@ -3559,22 +3578,22 @@ type pushbackReader struct {
 }
 
 func (p *pushbackReader) Read(b []byte) (int, error) {
-        <span class="cov7" title="5159">if len(p.pushed) == 0 </span>{
-                <span class="cov7" title="1710">if err := p.err; err != nil </span>{
+        <span class="cov7" title="5076">if len(p.pushed) == 0 </span>{
+                <span class="cov7" title="1786">if err := p.err; err != nil </span>{
                         <span class="cov0" title="0">p.err = nil
                         return 0, err
 </span>                }
-                <span class="cov7" title="1710">n, err := p.conn.Read(b)
+                <span class="cov7" title="1786">n, err := p.conn.Read(b)
                 if n &gt; 0 &amp;&amp; p.received != nil </span>{
                         <span class="cov0" title="0">p.received.Store(true)
 </span>                }
-                <span class="cov7" title="1710">return n, err</span>
+                <span class="cov7" title="1786">return n, err</span>
         }
-        <span class="cov7" title="3449">n := copy(b, p.pushed)
+        <span class="cov7" title="3290">n := copy(b, p.pushed)
         if p.pushed = p.pushed[n:]; len(p.pushed) == 0 </span>{
-                <span class="cov7" title="3449">p.pushed = nil
+                <span class="cov7" title="3290">p.pushed = nil
 </span>        }
-        <span class="cov7" title="3449">return n, nil</span>
+        <span class="cov7" title="3290">return n, nil</span>
 }
 
 // WriteTo lets io.Copy use the connection's own fast path in a tunnel.
@@ -3621,8 +3640,8 @@ func generateObfuscatedID() string {
 </span>}
 
 func appendHeaderValue(header http.Header, key, value string) {
-        <span class="cov8" title="2918">values := slices.DeleteFunc(header.Values(key), func(v string) bool </span>{ <span class="cov2" title="4">return v == "" }</span>)
-        <span class="cov8" title="2918">header.Set(key, strings.Join(append(values, value), ", "))</span>
+        <span class="cov8" title="2725">values := slices.DeleteFunc(header.Values(key), func(v string) bool </span>{ <span class="cov2" title="4">return v == "" }</span>)
+        <span class="cov8" title="2725">header.Set(key, strings.Join(append(values, value), ", "))</span>
 }
 
 func injectForwardingHeaders(req *http.Request, clientAddr string, fwdCfg ForwardingConfig) {
@@ -3650,7 +3669,7 @@ func GenerateViaPseudonym() string {
 </span>}
 
 func injectVia(header http.Header, proto, pseudonym string) {
-        <span class="cov8" title="2918">appendHeaderValue(header, headerVia, strings.TrimPrefix(proto, "HTTP/")+" "+pseudonym)
+        <span class="cov8" title="2725">appendHeaderValue(header, headerVia, strings.TrimPrefix(proto, "HTTP/")+" "+pseudonym)
 </span>}
 
 // writeConnectOK writes a raw CONNECT 2xx response. Per RFC 9110 §9.3.6 it has no
@@ -3658,7 +3677,7 @@ func injectVia(header http.Header, proto, pseudonym string) {
 // close, which clients like Bun and undici take literally and close before the
 // TLS handshake.
 func writeConnectOK(conn net.Conn, resp *http.Response) error {
-        <span class="cov3" title="10">var buf strings.Builder
+        <span class="cov3" title="12">var buf strings.Builder
         fmt.Fprintf(&amp;buf, "HTTP/%d.%d %d %s\r\n",
                 resp.ProtoMajor, resp.ProtoMinor,
                 resp.StatusCode, http.StatusText(resp.StatusCode))
@@ -3667,7 +3686,7 @@ func writeConnectOK(conn net.Conn, resp *http.Response) error {
         }); err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
-        <span class="cov3" title="10">buf.WriteString("\r\n")
+        <span class="cov3" title="12">buf.WriteString("\r\n")
         _, err := io.WriteString(conn, buf.String())
         return err</span>
 }
@@ -3675,28 +3694,28 @@ func writeConnectOK(conn net.Conn, resp *http.Response) error {
 // removeHopByHop deletes hop-by-hop fields shared by requests and responses
 // (RFC 9110 §7.6.1), including Proxy-Connection (K3) and Upgrade (J2).
 func removeHopByHop(header http.Header, connection []string) {
-        <span class="cov8" title="3563">for _, v := range connection </span>{
+        <span class="cov8" title="3358">for _, v := range connection </span>{
                 <span class="cov1" title="2">for name := range strings.SplitSeq(v, ",") </span>{
                         <span class="cov1" title="2">if name = strings.TrimSpace(name); name != "" </span>{
                                 <span class="cov1" title="2">header.Del(name)
 </span>                        }
                 }
         }
-        <span class="cov8" title="3563">for _, name := range []string{
+        <span class="cov8" title="3358">for _, name := range []string{
                 headerConnection, headerKeepAlive, headerProxyConnection,
                 headerTE, headerUpgrade,
 </span>        } {
-                <span class="cov10" title="17815">header.Del(name)
+                <span class="cov10" title="16790">header.Del(name)
 </span>        }
 }
 
 // net/http declares trailers before writing the head and merges received values
 // into the same map on the last read, so apply the Connection options at both.
 func removeResponseHops(resp *http.Response) {
-        <span class="cov8" title="2923">connection := resp.Header[headerConnection]
+        <span class="cov8" title="2733">connection := resp.Header[headerConnection]
         removeHopByHop(resp.Header, connection)
         if resp.Trailer != nil </span>{
-                <span class="cov6" title="630">removeHopByHop(resp.Trailer, connection)
+                <span class="cov6" title="615">removeHopByHop(resp.Trailer, connection)
                 resp.Body = &amp;trailerFilter{resp.Body, resp.Trailer, connection}
 </span>        }
 }
@@ -3829,61 +3848,61 @@ type NoProxyMatcher struct {
 
 // NewNoProxyMatcher parses a comma-separated list of no-proxy bypass patterns.
 func NewNoProxyMatcher(patterns string) *NoProxyMatcher {
-        <span class="cov7" title="1016">m := &amp;NoProxyMatcher{}
+        <span class="cov7" title="1019">m := &amp;NoProxyMatcher{}
         for _, pat := range SplitCSV(patterns) </span>{
-                <span class="cov10" title="21832">rule := noProxyRule{raw: pat}
+                <span class="cov10" title="21568">rule := noProxyRule{raw: pat}
                 if pat == "*" </span>{
-                        <span class="cov6" title="274">rule.kind = ruleAll
-</span>                } else <span class="cov9" title="21558">if prefix, err := netip.ParsePrefix(pat); err == nil </span>{
-                        <span class="cov7" title="2152">rule.kind = ruleCIDR
+                        <span class="cov6" title="271">rule.kind = ruleAll
+</span>                } else <span class="cov9" title="21297">if prefix, err := netip.ParsePrefix(pat); err == nil </span>{
+                        <span class="cov7" title="2109">rule.kind = ruleCIDR
                         rule.prefix = prefix
-</span>                } else <span class="cov9" title="19406">if ip, err := netip.ParseAddr(pat); err == nil </span>{
-                        <span class="cov8" title="2804">rule.kind = ruleIP
+</span>                } else <span class="cov9" title="19188">if ip, err := netip.ParseAddr(pat); err == nil </span>{
+                        <span class="cov8" title="3015">rule.kind = ruleIP
                         rule.ip = ip
-</span>                } else <span class="cov9" title="16602">if suffix := strings.TrimPrefix(pat, "*"); strings.HasPrefix(suffix, ".") </span>{
-                        <span class="cov8" title="2769">rule.kind = ruleWildcard
+</span>                } else <span class="cov9" title="16173">if suffix := strings.TrimPrefix(pat, "*"); strings.HasPrefix(suffix, ".") </span>{
+                        <span class="cov8" title="2509">rule.kind = ruleWildcard
                         rule.suffix = strings.ToLower(suffix)
 </span>                } else {
-                        <span class="cov9" title="13833">rule.kind = ruleHostname
+                        <span class="cov9" title="13664">rule.kind = ruleHostname
                         rule.host = strings.ToLower(pat)
 </span>                }
-                <span class="cov10" title="21832">m.rules = append(m.rules, rule)</span>
+                <span class="cov10" title="21568">m.rules = append(m.rules, rule)</span>
         }
-        <span class="cov7" title="1016">return m</span>
+        <span class="cov7" title="1019">return m</span>
 }
 
 func (r noProxyRule) matches(host string, hostIP netip.Addr) bool {
-        <span class="cov9" title="19148">switch r.kind </span>{
+        <span class="cov9" title="19121">switch r.kind </span>{
         case ruleAll:
-                <span class="cov3" title="25">return true</span>
+                <span class="cov3" title="24">return true</span>
         case ruleHostname:
-                <span class="cov9" title="12474">return host == r.host</span>
+                <span class="cov9" title="12472">return host == r.host</span>
         case ruleWildcard:
-                <span class="cov7" title="2194">return host == r.suffix[1:] || strings.HasSuffix(host, r.suffix)</span>
+                <span class="cov7" title="1922">return host == r.suffix[1:] || strings.HasSuffix(host, r.suffix)</span>
         case ruleIP:
-                <span class="cov8" title="2549">return hostIP == r.ip</span>
+                <span class="cov8" title="2764">return hostIP == r.ip</span>
         default:
-                <span class="cov7" title="1906">return r.prefix.Contains(hostIP)</span>
+                <span class="cov7" title="1939">return r.prefix.Contains(hostIP)</span>
         }
 }
 
 // Match reports whether host is covered by any bypass pattern and returns the matching pattern.
 func (m *NoProxyMatcher) Match(host string) (matched bool, pattern string) {
-        <span class="cov7" title="1016">if h, _, err := net.SplitHostPort(host); err == nil </span>{
-                <span class="cov4" title="53">host = h
+        <span class="cov7" title="1019">if h, _, err := net.SplitHostPort(host); err == nil </span>{
+                <span class="cov4" title="51">host = h
 </span>        } else {
-                <span class="cov7" title="963">host = stripIPv6Brackets(host)
+                <span class="cov7" title="968">host = stripIPv6Brackets(host)
 </span>        }
-        <span class="cov7" title="1016">host = strings.ToLower(host)
+        <span class="cov7" title="1019">host = strings.ToLower(host)
 </span>
-        <span class="cov7" title="1016">hostIP, _ := netip.ParseAddr(host)
+        <span class="cov7" title="1019">hostIP, _ := netip.ParseAddr(host)
 </span>
-        <span class="cov7" title="1016">for _, rule := range m.rules </span>{
-                <span class="cov9" title="19148">if rule.matches(host, hostIP) </span>{
+        <span class="cov7" title="1019">for _, rule := range m.rules </span>{
+                <span class="cov9" title="19121">if rule.matches(host, hostIP) </span>{
                         <span class="cov5" title="103">return true, rule.raw
 </span>                }
         }
-        <span class="cov7" title="913">return false, ""</span>
+        <span class="cov7" title="916">return false, ""</span>
 }
 
 // ResolveNoProxy returns the effective no-proxy value: flagValue, then NO_PROXY, then no_proxy.
@@ -3993,52 +4012,52 @@ var errHostField = errors.New("missing, repeated or invalid Host field")
 // the host of an absolute-form target and deletes the field. HTTP/1.0 does not
 // need the field if the target names the host.
 func checkHost(req *http.Request, lines []string) error {
-        <span class="cov6" title="100">missing := len(lines) == 0 &amp;&amp; req.ProtoAtLeast(1, 1)
+        <span class="cov6" title="99">missing := len(lines) == 0 &amp;&amp; req.ProtoAtLeast(1, 1)
         if req.Host == "" || missing || len(lines) &gt; 1 || len(lines) == 1 &amp;&amp; !isValidHost(lines[0]) </span>{
                 <span class="cov0" title="0">return errHostField
 </span>        }
-        <span class="cov6" title="100">return nil</span>
+        <span class="cov6" title="99">return nil</span>
 }
 
 // isValidHost reports whether host has the form uri-host [ ":" port ]
 // (RFC 9110 §7.2). An empty host is valid.
 func isValidHost(host string) bool {
-        <span class="cov7" title="289">var name, port string
+        <span class="cov7" title="288">var name, port string
         if address, ok := strings.CutPrefix(host, "["); ok </span>{
-                <span class="cov6" title="77">literal, rest, closed := strings.Cut(address, "]")
+                <span class="cov6" title="75">literal, rest, closed := strings.Cut(address, "]")
                 if !closed || rest != "" &amp;&amp; rest[0] != ':' </span>{
                         <span class="cov0" title="0">return false
 </span>                }
-                <span class="cov6" title="77">literal, zone, zoned := strings.Cut(literal, "%25") // RFC 6874
+                <span class="cov6" title="75">literal, zone, zoned := strings.Cut(literal, "%25") // RFC 6874
                 addr, err := netip.ParseAddr(literal)
                 if err != nil || !addr.Is6() || addr.Zone() != "" || zoned &amp;&amp; zone == "" </span>{
-                        <span class="cov5" title="69">return false
+                        <span class="cov5" title="67">return false
 </span>                }
                 <span class="cov3" title="8">name, port = zone, strings.TrimPrefix(rest, ":")</span>
         } else {
-                <span class="cov7" title="212">name, port, _ = strings.Cut(host, ":")
+                <span class="cov7" title="213">name, port, _ = strings.Cut(host, ":")
 </span>        }
-        <span class="cov7" title="220">return isRegName(name) &amp;&amp; strings.Trim(port, "0123456789") == ""</span>
+        <span class="cov7" title="221">return isRegName(name) &amp;&amp; strings.Trim(port, "0123456789") == ""</span>
 }
 
 // isRegName reports whether s holds only the characters of a reg-name
 // (RFC 3986 §3.2.2).
 func isRegName(s string) bool {
-        <span class="cov7" title="220">for i := 0; i &lt; len(s); i++ </span>{
-                <span class="cov10" title="2306">switch c := s[i]; </span>{
-                case 'a' &lt;= c &amp;&amp; c &lt;= 'z', 'A' &lt;= c &amp;&amp; c &lt;= 'Z', '0' &lt;= c &amp;&amp; c &lt;= '9':<span class="cov9" title="1758"></span>
-                case strings.IndexByte("-._~!$&amp;'()*+,;=", c) &gt;= 0:<span class="cov7" title="348"></span>
+        <span class="cov7" title="221">for i := 0; i &lt; len(s); i++ </span>{
+                <span class="cov10" title="2316">switch c := s[i]; </span>{
+                case 'a' &lt;= c &amp;&amp; c &lt;= 'z', 'A' &lt;= c &amp;&amp; c &lt;= 'Z', '0' &lt;= c &amp;&amp; c &lt;= '9':<span class="cov9" title="1744"></span>
+                case strings.IndexByte("-._~!$&amp;'()*+,;=", c) &gt;= 0:<span class="cov7" title="343"></span>
                 case c == '%' &amp;&amp; i+2 &lt; len(s) &amp;&amp; isHexDigit(s[i+1]) &amp;&amp; isHexDigit(s[i+2]):
-                        <span class="cov6" title="169">i += 2</span>
+                        <span class="cov7" title="200">i += 2</span>
                 default:
-                        <span class="cov4" title="31">return false</span>
+                        <span class="cov4" title="29">return false</span>
                 }
         }
-        <span class="cov7" title="189">return true</span>
+        <span class="cov7" title="192">return true</span>
 }
 
 func isHexDigit(c byte) bool {
-        <span class="cov7" title="362">return '0' &lt;= c &amp;&amp; c &lt;= '9' || 'a' &lt;= c &amp;&amp; c &lt;= 'f' || 'A' &lt;= c &amp;&amp; c &lt;= 'F'
+        <span class="cov8" title="423">return '0' &lt;= c &amp;&amp; c &lt;= '9' || 'a' &lt;= c &amp;&amp; c &lt;= 'f' || 'A' &lt;= c &amp;&amp; c &lt;= 'F'
 </span>}
 </pre>
 		
@@ -4057,15 +4076,15 @@ import (
 var errRequestTarget = errors.New("invalid request target")
 
 func validRequestTarget(req *http.Request) bool {
-        <span class="cov6" title="100">switch </span>{
+        <span class="cov6" title="99">switch </span>{
         case req.Method == http.MethodConnect:
                 <span class="cov3" title="6">return true</span>
         case req.RequestURI == "*":
                 <span class="cov0" title="0">return req.Method == http.MethodOptions</span>
         case strings.HasPrefix(req.RequestURI, "/"):
-                <span class="cov5" title="39">return true</span>
+                <span class="cov5" title="36">return true</span>
         default:
-                <span class="cov5" title="55">return req.URL.IsAbs() &amp;&amp; req.URL.Hostname() != ""</span>
+                <span class="cov5" title="57">return req.URL.IsAbs() &amp;&amp; req.URL.Hostname() != ""</span>
         }
 }
 
@@ -4073,16 +4092,16 @@ func validRequestTarget(req *http.Request) bool {
 // target starts and where its path and query start. A "#" stays in the
 // authority so net/http refuses it as part of the host.
 func splitTarget(target string) (authority, path int, ok bool) {
-        <span class="cov6" title="178">if strings.HasPrefix(target, "/") </span>{
-                <span class="cov5" title="81">return 0, 0, true
+        <span class="cov6" title="176">if strings.HasPrefix(target, "/") </span>{
+                <span class="cov5" title="75">return 0, 0, true
 </span>        }
-        <span class="cov6" title="97">scheme, rest, ok := strings.Cut(target, "://")
+        <span class="cov6" title="101">scheme, rest, ok := strings.Cut(target, "://")
         if !ok || strings.ContainsAny(scheme, ":/?#") </span>{
                 <span class="cov0" title="0">return 0, 0, false
 </span>        }
-        <span class="cov6" title="97">authority = len(scheme) + len("://")
+        <span class="cov6" title="101">authority = len(scheme) + len("://")
         if i := strings.IndexAny(rest, "/?"); i &gt;= 0 </span>{
-                <span class="cov6" title="97">return authority, authority + i, true
+                <span class="cov6" title="101">return authority, authority + i, true
 </span>        }
         <span class="cov0" title="0">return authority, len(target), true</span>
 }
@@ -4090,14 +4109,14 @@ func splitTarget(target string) (authority, path int, ok bool) {
 // hideTargetPath replaces the path and query of the target in a request head
 // with "/" so net/http can parse it; writeRequest puts the original back (HTTP-19).
 func hideTargetPath(head []byte, method, target string) []byte {
-        <span class="cov6" title="106">if method == http.MethodConnect </span>{
+        <span class="cov6" title="105">if method == http.MethodConnect </span>{
                 <span class="cov3" title="6">return head
 </span>        }
-        <span class="cov6" title="100">_, path, ok := splitTarget(target)
+        <span class="cov6" title="99">_, path, ok := splitTarget(target)
         if !ok </span>{
                 <span class="cov0" title="0">return head
 </span>        }
-        <span class="cov6" title="100">start := len(method) + len(" ")
+        <span class="cov6" title="99">start := len(method) + len(" ")
         return slices.Replace(head, start+path, start+len(target), '/')</span>
 }
 
@@ -4105,11 +4124,11 @@ func hideTargetPath(head []byte, method, target string) []byte {
 // them. An empty path becomes "/", or for OPTIONS "*" at an origin server and
 // nothing at another proxy (RFC 9110 §4.2.3, RFC 9112 §3.2.4).
 func pathToSend(req *http.Request, toProxy bool) string {
-        <span class="cov5" title="78">_, start, ok := splitTarget(req.RequestURI)
+        <span class="cov5" title="77">_, start, ok := splitTarget(req.RequestURI)
         path := req.RequestURI[start:]
         switch </span>{
         case !ok, strings.HasPrefix(path, "/"), req.Method == http.MethodOptions &amp;&amp; toProxy:
-                <span class="cov5" title="78">return path</span>
+                <span class="cov5" title="77">return path</span>
         case req.Method == http.MethodOptions &amp;&amp; path == "":
                 <span class="cov0" title="0">return "*"</span>
         }
@@ -4117,11 +4136,11 @@ func pathToSend(req *http.Request, toProxy bool) string {
 }
 
 func writeRequest(conn io.Writer, req *http.Request, toProxy bool) error {
-        <span class="cov5" title="78">w := &amp;targetWriter{conn: conn, path: pathToSend(req, toProxy)}
+        <span class="cov5" title="77">w := &amp;targetWriter{conn: conn, path: pathToSend(req, toProxy)}
         if toProxy </span>{
-                <span class="cov5" title="34">return req.WriteProxy(w)
+                <span class="cov4" title="34">return req.WriteProxy(w)
 </span>        }
-        <span class="cov5" title="44">return req.Write(w)</span>
+        <span class="cov5" title="43">return req.Write(w)</span>
 }
 
 // targetWriter replaces net/http's one-octet path with path, because net/http
@@ -4133,16 +4152,16 @@ type targetWriter struct {
 }
 
 func (w *targetWriter) Write(p []byte) (int, error) {
-        <span class="cov5" title="78">if w.done </span>{
+        <span class="cov5" title="77">if w.done </span>{
                 <span class="cov0" title="0">return w.conn.Write(p)
 </span>        }
         // net/http formats the request line at once, and a bufio.Writer does not
         // split what comes first. So the line is complete.
-        <span class="cov5" title="78">at := bytes.Index(p, []byte(" HTTP/1.1"+crlf)) - 1
+        <span class="cov5" title="77">at := bytes.Index(p, []byte(" HTTP/1.1"+crlf)) - 1
         if at &lt; 0 || p[at] != '/' &amp;&amp; p[at] != '*' </span>{
                 <span class="cov0" title="0">return 0, errors.New("no request target to replace")
 </span>        }
-        <span class="cov5" title="78">w.done = true
+        <span class="cov5" title="77">w.done = true
         buf := relayBufferPool.Get().(*[]byte)
         defer relayBufferPool.Put(buf)
         out := append((*buf)[:0], p[:at]...)
@@ -4151,18 +4170,18 @@ func (w *targetWriter) Write(p []byte) (int, error) {
         if _, err := w.conn.Write(out); err != nil </span>{
                 <span class="cov0" title="0">return 0, err
 </span>        }
-        <span class="cov5" title="78">return len(p), nil</span>
+        <span class="cov5" title="77">return len(p), nil</span>
 }
 
 func (w *targetWriter) ReadFrom(r io.Reader) (int64, error) { <span class="cov0" title="0">return io.Copy(w.conn, r) }</span>
 
 func hasControlByte(target string) bool {
-        <span class="cov6" title="106">for i := range len(target) </span>{
-                <span class="cov10" title="2773">if target[i] &lt; ' ' || target[i] == 0x7f </span>{
+        <span class="cov6" title="105">for i := range len(target) </span>{
+                <span class="cov10" title="2816">if target[i] &lt; ' ' || target[i] == 0x7f </span>{
                         <span class="cov3" title="6">return true
 </span>                }
         }
-        <span class="cov6" title="100">return false</span>
+        <span class="cov6" title="99">return false</span>
 }
 
 func targetWithoutUserinfo(method, target string) string {
@@ -4223,75 +4242,75 @@ func logTECLConflict(direction string, te []string, cl string) {
 // octets forbidden by RFC 9110 §5.5 / RFC 9112 §11.1. The checks duplicate
 // httpguts.ValidHeaderField* to avoid its idna/text dependency.
 func validateResponseHeaderBytes(resp *http.Response) *proxyError {
-        <span class="cov6" title="3305">for name, values := range resp.Header </span>{
-                <span class="cov8" title="13809">if !isValidFieldName(name) </span>{
-                        <span class="cov3" title="28">return errMalformedResponseHeader
+        <span class="cov6" title="3135">for name, values := range resp.Header </span>{
+                <span class="cov7" title="13343">if !isValidFieldName(name) </span>{
+                        <span class="cov3" title="27">return errMalformedResponseHeader
 </span>                }
-                <span class="cov8" title="13781">if slices.ContainsFunc(values, hasForbiddenFieldValueByte) </span>{
+                <span class="cov7" title="13316">if slices.ContainsFunc(values, hasForbiddenFieldValueByte) </span>{
                         <span class="cov1" title="3">return errMalformedResponseHeader
 </span>                }
         }
-        <span class="cov6" title="3274">return nil</span>
+        <span class="cov6" title="3105">return nil</span>
 }
 
 func isValidFieldName(name string) bool {
-        <span class="cov8" title="38334">if name == "" </span>{
+        <span class="cov8" title="38714">if name == "" </span>{
                 <span class="cov3" title="56">return false
 </span>        }
-        <span class="cov8" title="38278">for i := 0; i &lt; len(name); i++ </span>{
-                <span class="cov10" title="205395">c := name[i]
+        <span class="cov8" title="38658">for i := 0; i &lt; len(name); i++ </span>{
+                <span class="cov10" title="205611">c := name[i]
                 switch </span>{
                 case c &gt;= 'a' &amp;&amp; c &lt;= 'z',
                         c &gt;= 'A' &amp;&amp; c &lt;= 'Z',
                         c &gt;= '0' &amp;&amp; c &lt;= '9':
-                        <span class="cov9" title="181358">continue</span>
+                        <span class="cov9" title="181092">continue</span>
                 }
-                <span class="cov8" title="24037">switch c </span>{
+                <span class="cov8" title="24519">switch c </span>{
                 case '!', '#', '$', '%', '&amp;', '\'', '*', '+', '-', '.',
                         '^', '_', '`', '|', '~':
-                        <span class="cov8" title="23998">continue</span>
+                        <span class="cov8" title="24474">continue</span>
                 }
-                <span class="cov3" title="39">return false</span>
+                <span class="cov3" title="45">return false</span>
         }
-        <span class="cov8" title="38239">return true</span>
+        <span class="cov8" title="38613">return true</span>
 }
 
 func hasForbiddenFieldValueByte(v string) bool {
-        <span class="cov8" title="48764">for i := 0; i &lt; len(v); i++ </span>{
-                <span class="cov9" title="183865">c := v[i]
+        <span class="cov8" title="48963">for i := 0; i &lt; len(v); i++ </span>{
+                <span class="cov9" title="189370">c := v[i]
                 if c == '\t' </span>{
-                        <span class="cov7" title="6598">continue</span>
+                        <span class="cov7" title="6883">continue</span>
                 }
-                <span class="cov9" title="177267">if c &lt; 0x20 || c == 0x7F </span>{
-                        <span class="cov3" title="17">return true
+                <span class="cov9" title="182487">if c &lt; 0x20 || c == 0x7F </span>{
+                        <span class="cov3" title="18">return true
 </span>                }
         }
-        <span class="cov8" title="48747">return false</span>
+        <span class="cov8" title="48945">return false</span>
 }
 
 func validateResponseContentLength(resp *http.Response) *proxyError {
         // Values may be comma-separated (RFC 9110 §5.6.1) and compare numerically.
-        <span class="cov6" title="3365">var first uint64
+        <span class="cov6" title="3196">var first uint64
         var seen bool
         for _, v := range resp.Header[headerContentLength] </span>{
-                <span class="cov6" title="2011">for part := range strings.SplitSeq(v, ",") </span>{
-                        <span class="cov6" title="2330">part = strings.TrimSpace(part)
+                <span class="cov6" title="1943">for part := range strings.SplitSeq(v, ",") </span>{
+                        <span class="cov6" title="2262">part = strings.TrimSpace(part)
                         if part == "" </span>{
                                 <span class="cov5" title="662">continue</span>
                         }
-                        <span class="cov6" title="1668">n, err := strconv.ParseUint(part, 10, 64)
+                        <span class="cov6" title="1600">n, err := strconv.ParseUint(part, 10, 64)
                         if err != nil </span>{
                                 <span class="cov3" title="50">return errInvalidContentLength
 </span>                        }
-                        <span class="cov6" title="1618">if !seen </span>{
-                                <span class="cov6" title="1142">first = n
+                        <span class="cov6" title="1550">if !seen </span>{
+                                <span class="cov6" title="1074">first = n
                                 seen = true
 </span>                        } else <span class="cov5" title="476">if n != first </span>{
                                 <span class="cov2" title="4">return errInvalidContentLength
 </span>                        }
                 }
         }
-        <span class="cov6" title="3311">return nil</span>
+        <span class="cov6" title="3142">return nil</span>
 }
 
 var errContentLengthInvalid = errors.New("invalid Content-Length in upstream response")
@@ -4307,11 +4326,11 @@ var errUpstreamRejectedAuth = errors.New("upstream proxy answered 407 Proxy Auth
 // readUpstreamResponse reads one response from the upstream proxy; a 407 becomes
 // errUpstreamRejectedAuth because it concerns this proxy's own credentials (RFC 9110 §11.7.2).
 func readUpstreamResponse(upstreamReader *headReader, req *http.Request, pseudonym string) (*http.Response, error) {
-        <span class="cov6" title="3031">resp, err := readForwardableResponse(upstreamReader, req, pseudonym)
+        <span class="cov6" title="2836">resp, err := readForwardableResponse(upstreamReader, req, pseudonym)
         if err == nil &amp;&amp; resp.StatusCode == http.StatusProxyAuthRequired </span>{
                 <span class="cov0" title="0">return nil, errUpstreamRejectedAuth
 </span>        }
-        <span class="cov6" title="3031">return resp, err</span>
+        <span class="cov6" title="2836">return resp, err</span>
 }
 
 // readForwardableResponse reads one response and makes it fit to forward:
@@ -4320,7 +4339,7 @@ func readUpstreamResponse(upstreamReader *headReader, req *http.Request, pseudon
 // It may return a 1xx interim response. Body.Close would read a rejected body to
 // its end and can block, so the caller closes the connection instead.
 func readForwardableResponse(upstreamReader *headReader, req *http.Request, pseudonym string) (*http.Response, error) {
-        <span class="cov6" title="3031">resp, err := upstreamReader.readResponse(req)
+        <span class="cov6" title="2836">resp, err := upstreamReader.readResponse(req)
         if err != nil </span>{
                 // E2 (RFC 9112 §6.1): Go's ReadResponse has no typed error for an invalid
                 // Content-Length, so match its error string and answer 502.
@@ -4330,93 +4349,93 @@ func readForwardableResponse(upstreamReader *headReader, req *http.Request, pseu
                 <span class="cov0" title="0">return nil, err</span>
         }
 
-        <span class="cov6" title="3031">if resp.ProtoMajor != 1 || resp.StatusCode &lt; 100 || resp.StatusCode &gt; 599 </span>{
+        <span class="cov6" title="2836">if resp.ProtoMajor != 1 || resp.StatusCode &lt; 100 || resp.StatusCode &gt; 599 </span>{
                 <span class="cov0" title="0">return nil, errMalformedResponse
 </span>        }
-        <span class="cov6" title="3031">if resp.StatusCode == http.StatusSwitchingProtocols </span>{
-                <span class="cov4" title="108">return nil, errSwitchedProtocols
+        <span class="cov6" title="2836">if resp.StatusCode == http.StatusSwitchingProtocols </span>{
+                <span class="cov4" title="103">return nil, errSwitchedProtocols
 </span>        }
 
         // RFC 9112 §6.1: Transfer-Encoding frames the body, so remove Content-Length
         // before validating it.
-        <span class="cov6" title="2923">if cl := resp.Header.Get(headerContentLength); len(resp.TransferEncoding) &gt; 0 &amp;&amp; cl != "" </span>{
+        <span class="cov6" title="2733">if cl := resp.Header.Get(headerContentLength); len(resp.TransferEncoding) &gt; 0 &amp;&amp; cl != "" </span>{
                 <span class="cov0" title="0">logTECLConflict("response", resp.TransferEncoding, cl)
                 resp.Header.Del(headerContentLength)
                 resp.ContentLength = -1
 </span>        }
 
         // E2 (RFC 9112 §6.1): reject invalid Content-Length as defense-in-depth.
-        <span class="cov6" title="2923">if pe := validateResponseContentLength(resp); pe != nil </span>{
+        <span class="cov6" title="2733">if pe := validateResponseContentLength(resp); pe != nil </span>{
                 <span class="cov0" title="0">return nil, errContentLengthInvalid
 </span>        }
 
         // Reject forbidden control octets in header names or values (RFC 9110 §5.5,
         // RFC 9112 §11.1).
-        <span class="cov6" title="2923">if pe := validateResponseHeaderBytes(resp); pe != nil </span>{
+        <span class="cov6" title="2733">if pe := validateResponseHeaderBytes(resp); pe != nil </span>{
                 <span class="cov0" title="0">return nil, errMalformedResponse
 </span>        }
 
         // B1 (RFC 9110 §7.6.1): ReadResponse already turned Connection: close into resp.Close.
-        <span class="cov6" title="2923">removeResponseHops(resp)
+        <span class="cov6" title="2733">removeResponseHops(resp)
 </span>
         // B3 (RFC 9110 §11.7.2): Proxy-Authenticate is hop-by-hop; strip it.
-        <span class="cov6" title="2923">resp.Header.Del(headerProxyAuthenticate)
+        <span class="cov6" title="2733">resp.Header.Del(headerProxyAuthenticate)
         resp.Header.Del("Proxy-Authentication-Info")
 </span>
         // RFC 9110 §7.6.3: a forward proxy MUST add Via to responses.
-        <span class="cov6" title="2923">if opensTunnel(req, resp) </span>{
-                <span class="cov2" title="15">resp.Header.Add(headerVia, strings.TrimPrefix(resp.Proto, "HTTP/")+" "+pseudonym)
+        <span class="cov6" title="2733">if opensTunnel(req, resp) </span>{
+                <span class="cov3" title="18">resp.Header.Add(headerVia, strings.TrimPrefix(resp.Proto, "HTTP/")+" "+pseudonym)
 </span>        } else {
-                <span class="cov6" title="2908">injectVia(resp.Header, resp.Proto, pseudonym)
+                <span class="cov6" title="2715">injectVia(resp.Header, resp.Proto, pseudonym)
 </span>        }
 
         // RFC 9112 §2.3: a proxy sends its own version.
-        <span class="cov6" title="2923">resp.Proto, resp.ProtoMajor, resp.ProtoMinor = "HTTP/1.1", 1, 1
+        <span class="cov6" title="2733">resp.Proto, resp.ProtoMajor, resp.ProtoMinor = "HTTP/1.1", 1, 1
 </span>
         // RFC 9110 §6.6.1: a proxy adds the time of receipt to a response without Date.
-        <span class="cov6" title="2923">if _, ok := resp.Header[headerDate]; !ok </span>{
-                <span class="cov6" title="2921">resp.Header.Set(headerDate, time.Now().UTC().Format(http.TimeFormat))
+        <span class="cov6" title="2733">if _, ok := resp.Header[headerDate]; !ok </span>{
+                <span class="cov6" title="2731">resp.Header.Set(headerDate, time.Now().UTC().Format(http.TimeFormat))
 </span>        }
 
-        <span class="cov6" title="2923">return resp, nil</span>
+        <span class="cov6" title="2733">return resp, nil</span>
 }
 
 func opensTunnel(req *http.Request, resp *http.Response) bool {
-        <span class="cov6" title="2923">return req.Method == http.MethodConnect &amp;&amp; resp.StatusCode/100 == 2
+        <span class="cov6" title="2733">return req.Method == http.MethodConnect &amp;&amp; resp.StatusCode/100 == 2
 </span>}
 
 func isInterimResponse(resp *http.Response) bool {
-        <span class="cov6" title="2908">return resp.StatusCode &gt;= 100 &amp;&amp; resp.StatusCode &lt; 200
+        <span class="cov6" title="2716">return resp.StatusCode &gt;= 100 &amp;&amp; resp.StatusCode &lt; 200
 </span>}
 
 // clientCannotParseInterim reports whether req is from an HTTP/1.0 client,
 // which RFC 9110 §15.2 forbids sending a 1xx response.
 func clientCannotParseInterim(req *http.Request) bool {
-        <span class="cov6" title="2824">return !req.ProtoAtLeast(1, 1)
+        <span class="cov6" title="2633">return !req.ProtoAtLeast(1, 1)
 </span>}
 
 func relayInterimResponse(client net.Conn, req *http.Request, resp *http.Response) error {
-        <span class="cov6" title="2824">defer func() </span>{ <span class="cov6" title="2824">_ = resp.Body.Close() }</span>()
-        <span class="cov6" title="2824">if clientCannotParseInterim(req) </span>{
-                <span class="cov6" title="1189">return nil
+        <span class="cov6" title="2633">defer func() </span>{ <span class="cov6" title="2633">_ = resp.Body.Close() }</span>()
+        <span class="cov6" title="2633">if clientCannotParseInterim(req) </span>{
+                <span class="cov6" title="1183">return nil
 </span>        }
-        <span class="cov6" title="1635">resp.Close = false
+        <span class="cov6" title="1450">resp.Close = false
         return writeResponseHead(client, resp, false)</span>
 }
 
 func readThroughInterim(client net.Conn, req *http.Request, readOne func() (*http.Response, error), continued func()) (resp *http.Response, clientWriteErr, err error) {
-        <span class="cov4" title="192">for </span>{
-                <span class="cov6" title="3016">resp, readErr := readOne()
+        <span class="cov4" title="186">for </span>{
+                <span class="cov6" title="2819">resp, readErr := readOne()
                 if readErr != nil </span>{
-                        <span class="cov4" title="108">return nil, nil, readErr
+                        <span class="cov4" title="103">return nil, nil, readErr
 </span>                }
-                <span class="cov6" title="2908">if !isInterimResponse(resp) </span>{
-                        <span class="cov4" title="84">return resp, nil, nil
+                <span class="cov6" title="2716">if !isInterimResponse(resp) </span>{
+                        <span class="cov4" title="83">return resp, nil, nil
 </span>                }
-                <span class="cov6" title="2824">if resp.StatusCode == http.StatusContinue &amp;&amp; continued != nil </span>{
+                <span class="cov6" title="2633">if resp.StatusCode == http.StatusContinue &amp;&amp; continued != nil </span>{
                         <span class="cov0" title="0">continued()
 </span>                }
-                <span class="cov6" title="2824">if werr := relayInterimResponse(client, req, resp); werr != nil </span>{
+                <span class="cov6" title="2633">if werr := relayInterimResponse(client, req, resp); werr != nil </span>{
                         <span class="cov0" title="0">return nil, werr, nil
 </span>                }
         }
@@ -4472,8 +4491,7 @@ func (b *responseBuffer) Write(p []byte) (int, error) {
 </span>        }
         <span class="cov0" title="0">held := b.n
         b.n = 0
-        parts := net.Buffers{b.buf[:held], p}
-        n, err := parts.WriteTo(b.conn)
+        n, err := writeParts(b.conn, net.Buffers{b.buf[:held], p})
         b.err = err
         return max(int(n)-held, 0), err</span>
 }
@@ -4506,6 +4524,7 @@ type responseConn struct {
         reader  *headReader
         timeout time.Duration
         expired bool
+        patient func() bool
 
         beforeWait func() error
 
@@ -4641,6 +4660,12 @@ func relayResponse(conn net.Conn, resp *http.Response, server *responseConn) err
         if armed </span>{
                 <span class="cov0" title="0">_ = tc.SetLinger(0)
 </span>        }
+        // A client that still sends a body may read nothing until it has sent it all.
+        <span class="cov0" title="0">if req := resp.Request; req.Method != http.MethodConnect &amp;&amp; (req.Body == nil || req.Body == http.NoBody) </span>{
+                <span class="cov0" title="0">room := newSendRoom(conn, resp.ContentLength, server)
+                defer room.limit(false)
+                conn = boundWrites(conn, room)
+</span>        }
         <span class="cov0" title="0">err := server.writeBuffered(conn, resp.Write)
         if tcp &amp;&amp; err != nil &amp;&amp; endsWithConnection </span>{
                 <span class="cov0" title="0">resetConn(tc)
@@ -4660,7 +4685,7 @@ func endsAtHead(resp *http.Response) bool {
 // writeResponseHead writes a response that has no body. Response.Write
 // mishandles 304, chunked 204 or 304, and HEAD without Content-Length.
 func writeResponseHead(w io.Writer, resp *http.Response, withLength bool) error {
-        <span class="cov10" title="1635">code := strconv.Itoa(resp.StatusCode)
+        <span class="cov10" title="1450">code := strconv.Itoa(resp.StatusCode)
         reason := strings.TrimPrefix(strings.TrimPrefix(resp.Status, code), " ")
         var buf strings.Builder
         fmt.Fprintf(&amp;buf, "HTTP/%d.%d %s %s\r\n", resp.ProtoMajor, resp.ProtoMinor, code, reason)
@@ -4671,16 +4696,237 @@ func writeResponseHead(w io.Writer, resp *http.Response, withLength bool) error 
         }); err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
-        <span class="cov10" title="1635">if resp.Close </span>{
+        <span class="cov10" title="1450">if resp.Close </span>{
                 <span class="cov0" title="0">buf.WriteString("Connection: close\r\n")
 </span>        }
-        <span class="cov10" title="1635">buf.WriteString("\r\n")
+        <span class="cov10" title="1450">buf.WriteString("\r\n")
         _, err := io.WriteString(w, buf.String())
         return err</span>
 }
 </pre>
 		
 		<pre class="file" id="file26" style="display: none">package proxy
+
+import (
+        "net"
+        "sync"
+        "syscall"
+        "time"
+
+        "golang.org/x/sys/unix"
+)
+
+const (
+        leastSendRoom = 64 &lt;&lt; 10
+        quickPart     = 256 &lt;&lt; 10
+        quickTake     = 100 * time.Millisecond
+        slowTake      = 400 * time.Millisecond
+        lookAgain     = 500 * time.Millisecond
+        longestPause  = 8 * time.Second
+)
+
+// sendRoom bounds what the socket of a slow client holds of a large answer. A
+// nil sendRoom sets no bound.
+type sendRoom struct {
+        conn    *net.TCPConn
+        patient func() bool
+        started bool
+        part    int
+        took    time.Duration
+
+        mu     sync.Mutex
+        bound  bool
+        before int // the socket's own limit
+        look   *time.Timer
+        pause  time.Duration // the longest one with the bound
+        taken  uint64
+        tookAt time.Time
+}
+
+func newSendRoom(client net.Conn, length int64, server *responseConn) *sendRoom {
+        <span class="cov0" title="0">conn, ok := client.(*net.TCPConn)
+        if !ok || length &gt;= 0 &amp;&amp; length &lt; quickPart </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+        <span class="cov0" title="0">pause := longestPause
+        if server.timeout &gt; 0 </span>{
+                <span class="cov0" title="0">pause = min(pause, server.timeout/3) // the other answer must come before it
+</span>        }
+        <span class="cov0" title="0">return &amp;sendRoom{conn: conn, patient: server.patient, pause: pause, tookAt: time.Now()}</span>
+}
+
+func (r *sendRoom) bounded() bool {
+        <span class="cov0" title="0">r.mu.Lock()
+        defer r.mu.Unlock()
+        return r.bound
+</span>}
+
+func (r *sendRoom) size() int {
+        <span class="cov0" title="0">if r != nil &amp;&amp; r.bounded() </span>{
+                <span class="cov0" title="0">return 2 * leastSendRoom
+</span>        }
+        <span class="cov0" title="0">return splicePipeSize</span>
+}
+
+func (r *sendRoom) partSize() int {
+        <span class="cov0" title="0">if r.started &amp;&amp; !r.bounded() </span>{
+                <span class="cov0" title="0">return splicePipeSize
+</span>        }
+        <span class="cov0" title="0">return quickPart</span>
+}
+
+func (r *sendRoom) wrote(n int, in time.Duration) {
+        <span class="cov0" title="0">if r == nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">r.part += n
+        r.took += in
+        if r.part &lt; r.partSize() </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">switch </span>{
+        case !r.started:
+                <span class="cov0" title="0">r.limit(unsentBytes(r.conn) &gt; leastSendRoom)</span>
+        case r.took &gt; slowTake:
+                <span class="cov0" title="0">r.limit(true)</span>
+        case r.took &lt; quickTake:
+                <span class="cov0" title="0">r.limit(false)</span>
+        }
+        <span class="cov0" title="0">r.started, r.part, r.took = true, 0, 0</span>
+}
+
+func (r *sendRoom) limit(bound bool) {
+        <span class="cov0" title="0">if r == nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">r.mu.Lock()
+        defer r.mu.Unlock()
+        if r.bound == bound || bound &amp;&amp; r.mustNotWait() </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if !bound </span>{
+                <span class="cov0" title="0">r.lift()
+                return
+</span>        }
+        <span class="cov0" title="0">before, err := changeUnsentLimit(r.conn, leastSendRoom)
+        if err != nil </span>{
+                <span class="cov0" title="0">return // the answer arrives without it
+</span>        }
+        <span class="cov0" title="0">r.bound, r.before = true, before
+        r.look = time.AfterFunc(min(lookAgain, r.pause), r.lookAtClient)</span>
+}
+
+func (r *sendRoom) lift() {
+        <span class="cov0" title="0">r.bound = false
+        r.look.Stop()
+        _, _ = changeUnsentLimit(r.conn, r.before)
+</span>}
+
+func changeUnsentLimit(conn *net.TCPConn, to int) (before int, err error) {
+        <span class="cov0" title="0">raw, err := conn.SyscallConn()
+        if err != nil </span>{
+                <span class="cov0" title="0">return 0, err
+</span>        }
+        <span class="cov0" title="0">if cerr := raw.Control(func(fd uintptr) </span>{
+                <span class="cov0" title="0">if before, err = unix.GetsockoptInt(int(fd), syscall.IPPROTO_TCP, unix.TCP_NOTSENT_LOWAT); err == nil </span>{
+                        <span class="cov0" title="0">err = unix.SetsockoptInt(int(fd), syscall.IPPROTO_TCP, unix.TCP_NOTSENT_LOWAT, to)
+</span>                }
+        }); cerr != nil {
+                <span class="cov0" title="0">err = cerr
+</span>        }
+        <span class="cov0" title="0">return before, err</span>
+}
+
+// A client that takes nothing may wait for something else first: for the end of
+// its own next request, or for an answer that the server gives on another
+// connection after this one. The write that waits here goes on without the limit.
+func (r *sendRoom) clientWaits() bool {
+        <span class="cov0" title="0">sends, taken := lookAtSocket(r.conn)
+        if taken != r.taken </span>{
+                <span class="cov0" title="0">r.taken, r.tookAt = taken, time.Now()
+</span>        }
+        <span class="cov0" title="0">return sends || time.Since(r.tookAt) &gt;= r.pause</span>
+}
+
+// An answer that waits for its client keeps its place, and a stopping proxy cuts it.
+func (r *sendRoom) mustNotWait() bool {
+        <span class="cov0" title="0">return r.patient != nil &amp;&amp; !r.patient() || r.clientWaits()
+</span>}
+
+func (r *sendRoom) lookAtClient() {
+        <span class="cov0" title="0">r.mu.Lock()
+        defer r.mu.Unlock()
+        if !r.bound </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if r.mustNotWait() </span>{
+                <span class="cov0" title="0">r.lift()
+                return
+</span>        }
+        <span class="cov0" title="0">r.look.Reset(min(lookAgain, r.pause))</span>
+}
+
+func lookAtSocket(conn *net.TCPConn) (sends bool, taken uint64) {
+        <span class="cov0" title="0">raw, err := conn.SyscallConn()
+        if err != nil </span>{
+                <span class="cov0" title="0">return false, 0
+</span>        }
+        <span class="cov0" title="0">_ = raw.Control(func(fd uintptr) </span>{
+                // SIOCINQ counts nothing behind an urgent byte, and to peek would consume a reset.
+                <span class="cov0" title="0">set := [1]unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN | unix.POLLRDHUP}} //nolint:gosec // file descriptors are signed ints
+                _, _ = unix.Poll(set[:], 0)
+                sends = set[0].Revents == unix.POLLIN
+                if info, err := unix.GetsockoptTCPInfo(int(fd), syscall.IPPROTO_TCP, unix.TCP_INFO); err == nil </span>{
+                        <span class="cov0" title="0">taken = info.Bytes_acked
+</span>                }
+        })
+        <span class="cov0" title="0">return sends, taken</span>
+}
+
+func unsentBytes(conn *net.TCPConn) (n uint32) {
+        <span class="cov0" title="0">raw, err := conn.SyscallConn()
+        if err != nil </span>{
+                <span class="cov0" title="0">return 0
+</span>        }
+        <span class="cov0" title="0">_ = raw.Control(func(fd uintptr) </span>{
+                <span class="cov0" title="0">n, _ = unix.IoctlGetUint32(int(fd), unix.SIOCOUTQNSD) // 0 if the kernel does not tell
+</span>        })
+        <span class="cov0" title="0">return n</span>
+}
+
+type roomWriter struct {
+        net.Conn
+        room *sendRoom
+}
+
+func boundWrites(client net.Conn, room *sendRoom) net.Conn {
+        <span class="cov0" title="0">if room == nil </span>{
+                <span class="cov0" title="0">return client
+</span>        }
+        <span class="cov0" title="0">return roomWriter{client, room}</span>
+}
+
+func (w roomWriter) Write(p []byte) (int, error) {
+        <span class="cov0" title="0">start := time.Now()
+        n, err := w.Conn.Write(p)
+        w.room.wrote(n, time.Since(start))
+        return n, err
+</span>}
+
+// net.Buffers makes one call only for a connection of package net itself.
+func writeParts(client net.Conn, parts net.Buffers) (int64, error) {
+        <span class="cov0" title="0">w, ok := client.(roomWriter)
+        if !ok </span>{
+                <span class="cov0" title="0">return parts.WriteTo(client)
+</span>        }
+        <span class="cov0" title="0">start := time.Now()
+        n, err := parts.WriteTo(w.Conn)
+        w.room.wrote(int(n), time.Since(start))
+        return n, err</span>
+}
+</pre>
+		
+		<pre class="file" id="file27" style="display: none">package proxy
 
 import (
         "context"
@@ -4730,6 +4976,8 @@ func (s sessionSlots) acquire(ctx context.Context) bool {
         }
 }
 
+func (s sessionSlots) plenty() bool { <span class="cov0" title="0">return 4*(cap(s)-len(s)) &gt;= cap(s) }</span>
+
 func (s sessionSlots) release() {
         <span class="cov0" title="0">if s != nil </span>{
                 <span class="cov0" title="0">&lt;-s
@@ -4743,8 +4991,10 @@ func Serve(ctx context.Context, l net.Listener, cfg Config, drainTimeout time.Du
         defer cancel()
         cfg.force = force
         cfg.tunnels = &amp;tunnels
-        accepted := make(chan *sync.WaitGroup, 1)
-        go func() </span>{ <span class="cov0" title="0">accepted &lt;- acceptClients(ctx, l, cfg) }</span>()
+        slots := newSessionSlots(cfg.MaxConns)
+        cfg.patient = func() bool </span>{ <span class="cov0" title="0">return drainTimeout &gt;= shortDrain &amp;&amp; ctx.Err() == nil &amp;&amp; slots.plenty() }</span>
+        <span class="cov0" title="0">accepted := make(chan *sync.WaitGroup, 1)
+        go func() </span>{ <span class="cov0" title="0">accepted &lt;- acceptClients(ctx, l, cfg, slots) }</span>()
 
         <span class="cov0" title="0">&lt;-ctx.Done()
         deadline := time.NewTimer(drainTimeout)
@@ -4768,9 +5018,8 @@ func Serve(ctx context.Context, l net.Listener, cfg Config, drainTimeout time.Du
 
 // acceptClients gives its WaitGroup away only at its end, because a WaitGroup
 // must not grow from zero during Wait.
-func acceptClients(ctx context.Context, l net.Listener, cfg Config) *sync.WaitGroup {
+func acceptClients(ctx context.Context, l net.Listener, cfg Config, slots sessionSlots) *sync.WaitGroup {
         <span class="cov0" title="0">var wg sync.WaitGroup
-        slots := newSessionSlots(cfg.MaxConns)
         var waiting sessionSlots
         if slots != nil </span>{
                 <span class="cov0" title="0">waiting = newSessionSlots(maxWaitingClients)
@@ -4821,6 +5070,7 @@ func acceptClients(ctx context.Context, l net.Listener, cfg Config) *sync.WaitGr
 
 const (
         placeWait         = 3 * time.Second
+        shortDrain        = time.Second
         maxWaitingClients = 64
 )
 
@@ -4853,7 +5103,7 @@ func admitClient(ctx context.Context, conn net.Conn, cfg Config, slots, waiting 
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package proxy
+		<pre class="file" id="file28" style="display: none">package proxy
 
 import (
         "context"
@@ -5085,7 +5335,7 @@ func (s *ClientSession) commitTunnel(req *http.Request, peer net.Conn, reader *h
 }
 </pre>
 		
-		<pre class="file" id="file28" style="display: none">package proxy
+		<pre class="file" id="file29" style="display: none">package proxy
 
 import (
         "errors"
@@ -5232,7 +5482,7 @@ func splice(from, to, limit int) (int, error) {
         }
 }
 
-func spliceBody(dst, src net.Conn, n int64, timeout time.Duration) (int64, error) {
+func spliceBody(dst, src net.Conn, n int64, timeout time.Duration, room *sendRoom) (int64, error) {
         <span class="cov0" title="0">if n &lt; spliceWorthwhile </span>{
                 <span class="cov0" title="0">return n, nil
 </span>        }
@@ -5256,7 +5506,7 @@ func spliceBody(dst, src net.Conn, n int64, timeout time.Duration) (int64, error
                 <span class="cov0" title="0">if timeout &gt; 0 </span>{
                         <span class="cov0" title="0">_ = src.SetReadDeadline(time.Now().Add(timeout))
 </span>                }
-                <span class="cov0" title="0">taken, err := s.take(int(min(n, 1&lt;&lt;20)))
+                <span class="cov0" title="0">taken, err := s.take(int(min(n, int64(room.size()))))
                 switch </span>{
                 case errors.Is(err, os.ErrDeadlineExceeded):
                         <span class="cov0" title="0">return n, errResponseTimeout</span>
@@ -5265,19 +5515,21 @@ func spliceBody(dst, src net.Conn, n int64, timeout time.Duration) (int64, error
                 case taken == 0:
                         <span class="cov0" title="0">return n, io.ErrUnexpectedEOF</span>
                 }
-                <span class="cov0" title="0">for s.pipe.left &gt; 0 </span>{
+                <span class="cov0" title="0">start := time.Now()
+                for s.pipe.left &gt; 0 </span>{
                         <span class="cov0" title="0">given, err := s.give()
                         if err != nil </span>{
                                 <span class="cov0" title="0">return n - int64(s.pipe.left), err
 </span>                        }
                         <span class="cov0" title="0">n -= int64(given)</span>
                 }
+                <span class="cov0" title="0">room.wrote(taken, time.Since(start))</span>
         }
         <span class="cov0" title="0">return 0, nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file29" style="display: none">package proxy
+		<pre class="file" id="file30" style="display: none">package proxy
 
 import (
         "context"
@@ -5291,6 +5543,7 @@ import (
         "time"
 
         "github.com/jcmturner/gokrb5/v8/client"
+        "github.com/jcmturner/gokrb5/v8/credentials"
         "github.com/jcmturner/gokrb5/v8/crypto"
         "github.com/jcmturner/gokrb5/v8/iana/errorcode"
         "github.com/jcmturner/gokrb5/v8/iana/etypeID"
@@ -5298,6 +5551,7 @@ import (
         "github.com/jcmturner/gokrb5/v8/iana/keyusage"
         "github.com/jcmturner/gokrb5/v8/iana/nametype"
         "github.com/jcmturner/gokrb5/v8/iana/patype"
+        "github.com/jcmturner/gokrb5/v8/keytab"
         "github.com/jcmturner/gokrb5/v8/messages"
         "github.com/jcmturner/gokrb5/v8/types"
 )
@@ -5485,7 +5739,7 @@ var errKDCReply = errors.New("invalid Kerberos reply")
 // A library panic must follow the same settlement path as a rejected
 // reply. Never log a panic value, which may contain private input.
 func recoverKDCReply(err *error) {
-        <span class="cov10" title="477">if recover() != nil </span>{
+        <span class="cov10" title="468">if recover() != nil </span>{
                 <span class="cov0" title="0">*err = errKDCReply
 </span>        }
 }
@@ -5602,8 +5856,10 @@ func (p *Gokrb5TokenProvider) login(ctx context.Context, a *ticketAttempt) error
         <span class="cov0" title="0">cl := client.NewWithPassword(p.user, p.realm, string(pass), p.cfg, p.settings...)
         clear(pass)
         defer cl.Destroy()
-        if err != nil </span>{
-                <span class="cov0" title="0">if err := addPreauth(cl, &amp;req, &amp;challenge); err != nil </span>{
+        var key types.EncryptionKey
+        defer func() </span>{ <span class="cov0" title="0">clear(key.KeyValue) }</span>()
+        <span class="cov0" title="0">if err != nil </span>{
+                <span class="cov0" title="0">if key, err = addPreauth(cl, &amp;req, &amp;challenge); err != nil </span>{
                         <span class="cov0" title="0">return err
 </span>                }
                 <span class="cov0" title="0">wire, err = p.roundTrip(ctx, a, realm, &amp;req, true)
@@ -5618,7 +5874,7 @@ func (p *Gokrb5TokenProvider) login(ctx context.Context, a *ticketAttempt) error
         if err := rep.Unmarshal(wire); err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
-        <span class="cov0" title="0">ok, err := rep.Verify(p.cfg, cl.Credentials, req)
+        <span class="cov0" title="0">ok, err := rep.Verify(p.cfg, replyCredentials(&amp;rep, key, cl.Credentials), req)
 </span>        // Verify populates the decrypted reply before checking the KDC clock.
         // A reply bound to this login confirms the proof even if local policy
         // rejects the ticket. A missing or unrelated reply still costs a proof.
@@ -5636,10 +5892,10 @@ func (p *Gokrb5TokenProvider) login(ctx context.Context, a *ticketAttempt) error
         return nil</span>
 }
 
-func addPreauth(cl *client.Client, req *messages.ASReq, challenge *messages.KRBError) error {
+func addPreauth(cl *client.Client, req *messages.ASReq, challenge *messages.KRBError) (key types.EncryptionKey, err error) {
         <span class="cov0" title="0">var hints types.PADataSequence
         if err := hints.Unmarshal(challenge.EData); err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov0" title="0">return key, err
 </span>        }
         <span class="cov0" title="0">var id int32
         for _, hint := range hints </span>{
@@ -5647,7 +5903,7 @@ func addPreauth(cl *client.Client, req *messages.ASReq, challenge *messages.KRBE
                 case patype.PA_ETYPE_INFO2:
                         <span class="cov0" title="0">info, err := hint.GetETypeInfo2()
                         if err != nil </span>{
-                                <span class="cov0" title="0">return err
+                                <span class="cov0" title="0">return key, err
 </span>                        }
                         <span class="cov0" title="0">if len(info) &gt; 0 </span>{
                                 <span class="cov0" title="0">id = info[0].EType
@@ -5655,7 +5911,7 @@ func addPreauth(cl *client.Client, req *messages.ASReq, challenge *messages.KRBE
                 case patype.PA_ETYPE_INFO:
                         <span class="cov0" title="0">info, err := hint.GetETypeInfo()
                         if err != nil </span>{
-                                <span class="cov0" title="0">return err
+                                <span class="cov0" title="0">return key, err
 </span>                        }
                         <span class="cov0" title="0">if len(info) &gt; 0 &amp;&amp; id == 0 </span>{
                                 <span class="cov0" title="0">id = info[0].EType
@@ -5663,38 +5919,56 @@ func addPreauth(cl *client.Client, req *messages.ASReq, challenge *messages.KRBE
                 }
         }
         <span class="cov0" title="0">if !slices.Contains(req.ReqBody.EType, id) </span>{
-                <span class="cov0" title="0">return errors.New("KDC requested a type outside default_tkt_enctypes")
+                <span class="cov0" title="0">return key, errors.New("KDC requested a type outside default_tkt_enctypes")
 </span>        }
         <span class="cov0" title="0">et, err := crypto.GetEtype(id)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov0" title="0">return key, err
 </span>        }
         <span class="cov0" title="0">key, kvno, err := cl.Key(et, 0, challenge)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov0" title="0">return key, err
 </span>        }
         // Key reads the hints again and can select a different type.
         <span class="cov0" title="0">if !slices.Contains(req.ReqBody.EType, key.KeyType) </span>{
-                <span class="cov0" title="0">return errors.New("proof type outside default_tkt_enctypes")
+                <span class="cov0" title="0">return key, errors.New("proof type outside default_tkt_enctypes")
 </span>        }
         <span class="cov0" title="0">ts, err := types.GetPAEncTSEncAsnMarshalled()
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov0" title="0">return key, err
 </span>        }
         <span class="cov0" title="0">encrypted, err := crypto.GetEncryptedData(ts, key, keyusage.AS_REQ_PA_ENC_TIMESTAMP, kvno)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov0" title="0">return key, err
 </span>        }
         <span class="cov0" title="0">value, err := encrypted.Marshal()
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov0" title="0">return key, err
 </span>        }
         <span class="cov0" title="0">req.PAData = append(req.PAData, types.PAData{PADataType: patype.PA_ENC_TIMESTAMP, PADataValue: value})
-        return nil</span>
+        return key, nil</span>
+}
+
+// replyCredentials gives gokrb5 the key of the proof, if it opens the reply too.
+// To open the reply is what counts, whatever salt the reply names. From the
+// password gokrb5 would derive a key again, as the reply describes it.
+func replyCredentials(rep *messages.ASRep, key types.EncryptionKey, password *credentials.Credentials) *credentials.Credentials {
+        <span class="cov0" title="0">if len(key.KeyValue) == 0 || key.KeyType != rep.EncPart.EType </span>{
+                <span class="cov0" title="0">return password
+</span>        }
+        <span class="cov0" title="0">if _, err := crypto.DecryptEncPart(rep.EncPart, key, keyusage.AS_REP_ENCPART); err != nil </span>{
+                <span class="cov0" title="0">return password
+</span>        }
+        <span class="cov0" title="0">kt := keytab.New()
+        kt.Entries = slices.Grow(kt.Entries, 1)[:1]
+        entry := &amp;kt.Entries[0]
+        entry.Principal.Realm, entry.Principal.Components = rep.CRealm, rep.CName.NameString
+        entry.Key, entry.KVNO, entry.Timestamp = key, uint32(rep.EncPart.KVNO), time.Unix(1, 0) //nolint:gosec // gokrb5 compares it in this form
+        return credentials.NewFromPrincipalName(rep.CName, rep.CRealm).WithKeytab(kt)</span>
 }
 </pre>
 		
-		<pre class="file" id="file30" style="display: none">package proxy
+		<pre class="file" id="file31" style="display: none">package proxy
 
 import (
         "bytes"
@@ -6149,7 +6423,7 @@ func (p *Gokrb5TokenProvider) acquire(ctx context.Context, a *ticketAttempt) {
 }
 </pre>
 		
-		<pre class="file" id="file31" style="display: none">package proxy
+		<pre class="file" id="file32" style="display: none">package proxy
 
 import (
         "crypto/aes"
@@ -6417,7 +6691,7 @@ func encryptCTS(block cipher.Block, dst, plain []byte) {
 </span>}
 </pre>
 		
-		<pre class="file" id="file32" style="display: none">package proxy
+		<pre class="file" id="file33" style="display: none">package proxy
 
 import (
         "errors"
@@ -6431,7 +6705,8 @@ import (
 type socketCopier struct {
         sent           int64
         writing        bool
-        dst, src       *net.TCPConn
+        dst            net.Conn // keeps the deadline of a cut
+        src            *net.TCPConn
         dstRaw, srcRaw syscall.RawConn
         clock          *tunnelClock
 
@@ -6454,7 +6729,7 @@ func newSocketCopier(dst, src net.Conn, clock *tunnelClock) *socketCopier {
         if dstTCP == nil || srcTCP == nil </span>{
                 <span class="cov0" title="0">return nil
 </span>        }
-        <span class="cov0" title="0">c := &amp;socketCopier{dst: dstTCP, src: srcTCP, clock: clock}
+        <span class="cov0" title="0">c := &amp;socketCopier{dst: dst, src: srcTCP, clock: clock}
         var err error
         if c.dstRaw, err = dstTCP.SyscallConn(); err != nil </span>{
                 <span class="cov0" title="0">return nil
@@ -6647,7 +6922,7 @@ func ignoringEINTR(call func(int, []byte) (int, error), fd int, p []byte) (int, 
 }
 </pre>
 		
-		<pre class="file" id="file33" style="display: none">package proxy
+		<pre class="file" id="file34" style="display: none">package proxy
 
 import "golang.org/x/sys/unix"
 
@@ -6672,7 +6947,7 @@ func pendingWrite(fd int) (int, error) {
 </span>}
 </pre>
 		
-		<pre class="file" id="file34" style="display: none">//go:build linux || darwin
+		<pre class="file" id="file35" style="display: none">//go:build linux || darwin
 
 package proxy
 
@@ -6712,7 +6987,7 @@ func acknowledged(conn net.Conn) bool {
 }
 </pre>
 		
-		<pre class="file" id="file35" style="display: none">package proxy
+		<pre class="file" id="file36" style="display: none">package proxy
 
 import (
         "crypto/tls"
@@ -6731,6 +7006,8 @@ type tunnelConn struct {
         tlsTransport bool
         records      tlsRecords
         passesOn     atomic.Bool
+        answering    bool // the 2xx is no progress of the tunnel
+        cutoff       atomic.Pointer[time.Time]
 }
 
 // crypto/tls accepts a transport FIN between records as EOF. For a proxy
@@ -6793,12 +7070,9 @@ func (c *tunnelConn) Write(p []byte) (int, error) {
 </span>        }
         <span class="cov0" title="0">total := 0
         for len(p) &gt; 0 </span>{
-                <span class="cov0" title="0">if err := c.SetWriteDeadline(time.Now().Add(clock.timeout)); err != nil </span>{
-                        <span class="cov0" title="0">return total, err
-</span>                }
-                <span class="cov0" title="0">n, err := writeTunnelChunk(c.Conn, p, clock.timeout)
+                <span class="cov0" title="0">n, err := c.writeSome(p, clock)
                 if n &gt; 0 </span>{
-                        <span class="cov0" title="0">if !c.tlsTransport || c.passesOn.Load() </span>{
+                        <span class="cov0" title="0">if !c.answering &amp;&amp; (!c.tlsTransport || c.passesOn.Load()) </span>{
                                 <span class="cov0" title="0">clock.touch()
 </span>                        }
                         <span class="cov0" title="0">total += n
@@ -6814,22 +7088,68 @@ func (c *tunnelConn) Write(p []byte) (int, error) {
         <span class="cov0" title="0">return total, nil</span>
 }
 
-func writeTunnelBuffered(conn net.Conn, p []byte, timeout time.Duration) (int, error) {
-        <span class="cov0" title="0">deadline := time.Now().Add(timeout)
+func (c *tunnelConn) writeSome(p []byte, clock *tunnelClock) (int, error) {
+        <span class="cov0" title="0">stalled := time.Now().Add(clock.timeout)
         for </span>{
-                <span class="cov0" title="0">probe := time.Now().Add(timeout / 4)
-                if deadline.Before(probe) </span>{
-                        <span class="cov0" title="0">probe = deadline
+                <span class="cov0" title="0">until := stalled
+                if c.answering </span>{
+                        <span class="cov0" title="0">until = earlier(until, time.Now().Add(clock.remaining()))
 </span>                }
-                <span class="cov0" title="0">if err := conn.SetWriteDeadline(probe); err != nil </span>{
+                <span class="cov0" title="0">if err := c.SetWriteDeadline(until); err != nil </span>{
                         <span class="cov0" title="0">return 0, err
 </span>                }
-                <span class="cov0" title="0">n, err := conn.Write(p)
+                <span class="cov0" title="0">n, err := writeTunnelChunk(c, p, until)
+                if n &gt; 0 || !c.answering || !isTimeoutError(err) || c.cutoff.Load() != nil </span>{
+                        <span class="cov0" title="0">return n, err
+</span>                }
+                <span class="cov0" title="0">if clock.idle() </span>{
+                        <span class="cov0" title="0">return 0, errTunnelIdle
+</span>                }
+                <span class="cov0" title="0">if !time.Now().Before(stalled) </span>{
+                        <span class="cov0" title="0">return 0, err
+</span>                }
+        }
+}
+
+func earlier(a, b time.Time) time.Time {
+        <span class="cov0" title="0">if b.Before(a) </span>{
+                <span class="cov0" title="0">return b
+</span>        }
+        <span class="cov0" title="0">return a</span>
+}
+
+// SetWriteDeadline sets first and looks second, and cutWrites stores first and
+// sets second, so no write of another goroutine outlives a cut.
+func (c *tunnelConn) SetWriteDeadline(until time.Time) error {
+        <span class="cov0" title="0">err := c.Conn.SetWriteDeadline(until)
+        if cutoff := c.cutoff.Load(); cutoff != nil </span>{
+                <span class="cov0" title="0">err = c.Conn.SetWriteDeadline(*cutoff)
+</span>        }
+        <span class="cov0" title="0">return err</span>
+}
+
+func cutWrites(conn net.Conn, until time.Time) {
+        <span class="cov0" title="0">if tc, ok := conn.(*upstreamTLSConn); ok </span>{
+                <span class="cov0" title="0">conn = tc.transport
+</span>        }
+        <span class="cov0" title="0">if c, ok := conn.(*tunnelConn); ok </span>{
+                <span class="cov0" title="0">c.cutoff.Store(&amp;until)
+</span>        }
+        <span class="cov0" title="0">_ = conn.SetWriteDeadline(until)</span>
+}
+
+func writeTunnelBuffered(c *tunnelConn, p []byte, until time.Time) (int, error) {
+        <span class="cov0" title="0">quarter := time.Until(until) / 4
+        for </span>{
+                <span class="cov0" title="0">if err := c.SetWriteDeadline(earlier(until, time.Now().Add(quarter))); err != nil </span>{
+                        <span class="cov0" title="0">return 0, err
+</span>                }
+                <span class="cov0" title="0">n, err := c.Conn.Write(p)
                 if isTimeoutError(err) </span>{
                         <span class="cov0" title="0">if n &gt; 0 </span>{
                                 <span class="cov0" title="0">return n, nil
 </span>                        }
-                        <span class="cov0" title="0">if time.Now().Before(deadline) </span>{
+                        <span class="cov0" title="0">if time.Now().Before(until) &amp;&amp; c.cutoff.Load() == nil </span>{
                                 <span class="cov0" title="0">continue</span>
                         }
                 }
@@ -6916,21 +7236,20 @@ func trackTunnelActivity(conn net.Conn, clock *tunnelClock) net.Conn {
 }
 </pre>
 		
-		<pre class="file" id="file36" style="display: none">//go:build unix
+		<pre class="file" id="file37" style="display: none">//go:build unix
 
 package proxy
 
 import (
-        "net"
         "os"
         "syscall"
         "time"
 )
 
-func writeTunnelChunk(conn net.Conn, p []byte, timeout time.Duration) (int, error) {
-        <span class="cov0" title="0">sc, ok := conn.(syscall.Conn)
+func writeTunnelChunk(c *tunnelConn, p []byte, until time.Time) (int, error) {
+        <span class="cov0" title="0">sc, ok := c.Conn.(syscall.Conn)
         if !ok </span>{
-                <span class="cov0" title="0">return writeTunnelBuffered(conn, p, timeout)
+                <span class="cov0" title="0">return writeTunnelBuffered(c, p, until)
 </span>        }
         <span class="cov0" title="0">raw, err := sc.SyscallConn()
         if err != nil </span>{
@@ -6956,7 +7275,7 @@ func writeTunnelChunk(conn net.Conn, p []byte, timeout time.Duration) (int, erro
 }
 </pre>
 		
-		<pre class="file" id="file37" style="display: none">package proxy
+		<pre class="file" id="file38" style="display: none">package proxy
 
 import (
         "errors"
