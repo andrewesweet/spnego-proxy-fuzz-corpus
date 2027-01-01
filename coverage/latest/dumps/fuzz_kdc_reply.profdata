@@ -1728,7 +1728,7 @@ mode: atomic
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:184.2,184.92 1 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:185.3,186.1 1 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:187.2,187.12 1 0
-/github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:211.2,211.22 1 468
+/github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:211.2,211.22 1 462
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:212.3,213.1 1 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:217.2,218.39 2 0
 /github/workspace/build-out/src/spnego-proxy/internal/proxy/ticket_exchange.go:219.3,219.42 1 0
