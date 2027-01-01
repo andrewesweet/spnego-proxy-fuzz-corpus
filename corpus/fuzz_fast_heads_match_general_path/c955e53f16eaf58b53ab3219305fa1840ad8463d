@@ -1,0 +1,8 @@
+
+CONNECT eee5:8 HTTP/1.1
+2*:0CONNEC H*** H
+tC*T***::*H*** P
+tC*T***::**0 H*** $H
+tC*T***::*** H
+tC*T***::eFFFFFFF**P/0.1
+
