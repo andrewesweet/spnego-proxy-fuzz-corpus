@@ -1,0 +1,11 @@
+
+CONNECT eee5:8 HTTP/1.1
+a*H:
+****CHPT:kT***
+****:*P/
+****:*P/.
+****PATCH:
+****:*200: H**
+****:*P/**CT**CH:
+
+****PATCH

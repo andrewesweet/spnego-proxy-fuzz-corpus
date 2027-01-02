@@ -1,0 +1,11 @@
+
+CONNECT eee5:8 HTTP/1.1
+eONNPT:6N***
+eONNP*: e1.1
+eONNPT:6N****
+eGNNP*:H0*5:8 HTTP/1.1
+eONNPT:6N*
+eONNP*: ee8 HT/1.1
+eONNPT:6N****
+eONNP*:T
+

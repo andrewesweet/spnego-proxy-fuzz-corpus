@@ -1,0 +1,5 @@
+
+CONNECT gee2:8 HTTP/1.1
+CCTAP*CAHE:
+01
+
