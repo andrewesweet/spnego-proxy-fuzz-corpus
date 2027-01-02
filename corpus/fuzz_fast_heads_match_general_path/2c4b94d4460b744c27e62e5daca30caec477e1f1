@@ -1,7 +1,0 @@
-
-CONNECT eTranee5:8 HTTP/1.1
-a~*H:
-*CH**:1 /
-Host:
-
-l*~**PATCH
